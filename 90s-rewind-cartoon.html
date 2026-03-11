@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>90s REWIND — Trivial Pursuit</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;700;900&family=VT323&display=swap');
+
+:root {
+  --bg: #1a0a2e;
+  --music:   #FF3CAC;
+  --cinema:  #F9C23C;
+  --cartoon: #3CFFA0;
+  --world:   #3CC8FF;
+  --wild:    #C77DFF;
+  --bonus:   #FF8C3C;
+  --dark-card: #160d2a;
+  --border: rgba(255,255,255,0.10);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  font-family: 'Nunito', sans-serif;
+  color: white;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='5' fill='%23FF3CAC' stroke='white' stroke-width='2'/%3E%3C/svg%3E") 12 12, auto;
+}
+
+/* ═══════════════════════════════════════
+   CARTOON BACKGROUND CANVAS (fixed)
+═══════════════════════════════════════ */
+#bg-canvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+  overflow: visible;
+}
+
+/* Floating cartoon clouds */
+.cloud { animation: driftCloud linear infinite; }
+@keyframes driftCloud {
+  from { transform: translateX(-200px); }
+  to   { transform: translateX(calc(100vw + 200px)); }
+}
+
+/* Twinkling stars */
+.star-twinkle { animation: twinkle ease-in-out infinite; }
+@keyframes twinkle { 0%,100%{opacity:.9;transform:scale(1)} 50%{opacity:.2;transform:scale(.5)} }
+
+/* ═══════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════ */
+.screen {
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  min-height: 100vh; padding: 20px;
+  position: relative; z-index: 2;
+}
+.screen.active { display: flex; }
+
+/* ═══════════════════════════════════════
+   INTRO SCREEN
+═══════════════════════════════════════ */
+#intro { gap: 22px; text-align: center; }
+
+/* Cartoon TV frame */
+.cartoon-tv {
+  position: relative;
+  width: min(340px, 90vw);
+  margin-bottom: 8px;
+}
+.cartoon-tv svg { width: 100%; height: auto; overflow: visible; }
+
+.vhs-tag {
+  font-family: 'VT323', monospace; font-size: 14px;
+  letter-spacing: 4px; color: var(--cinema);
+  border: 2px solid var(--cinema); padding: 3px 14px;
+  animation: blink 1.8s step-end infinite;
+  display: inline-block;
+  background: rgba(249,194,60,.08);
+}
+@keyframes blink { 50%{opacity:0} }
+
+.big-title {
+  font-family: 'Boogaloo', cursive;
+  font-size: clamp(64px, 15vw, 110px);
+  line-height: .85; letter-spacing: -2px;
+  position: relative;
+}
+.big-title .t1 {
+  display: block; color: var(--music);
+  /* thick cartoon outline */
+  -webkit-text-stroke: 4px #7a0040;
+  text-shadow: 6px 6px 0 #7a0040, 0 0 40px rgba(255,60,172,.5);
+  paint-order: stroke fill;
+}
+.big-title .t2 {
+  display: block; color: var(--cartoon);
+  -webkit-text-stroke: 4px #006b3c;
+  text-shadow: 6px 6px 0 #006b3c, 0 0 40px rgba(60,255,160,.4);
+  paint-order: stroke fill;
+}
+
+.subtitle {
+  font-family: 'VT323', monospace; font-size: 20px;
+  letter-spacing: 2px; color: rgba(255,255,255,.55);
+}
+
+.cat-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.pill {
+  font-family: 'Boogaloo', cursive; font-size: 15px;
+  padding: 6px 16px; border-radius: 30px; border: 3px solid;
+  animation: bobble 2.5s ease-in-out infinite;
+  /* cartoon shadow */
+  position: relative;
+}
+.pill::after {
+  content: ''; position: absolute; inset: 0;
+  border-radius: 30px; border: 3px solid rgba(0,0,0,.3);
+  transform: translate(3px,3px); z-index: -1;
+}
+.pill-music   { color: var(--music);   border-color: var(--music);   animation-delay:.0s;  background:rgba(255,60,172,.1); }
+.pill-cinema  { color: var(--cinema);  border-color: var(--cinema);  animation-delay:.3s;  background:rgba(249,194,60,.1); }
+.pill-cartoon { color: var(--cartoon); border-color: var(--cartoon); animation-delay:.6s;  background:rgba(60,255,160,.1); }
+.pill-world   { color: var(--world);   border-color: var(--world);   animation-delay:.9s;  background:rgba(60,200,255,.1); }
+.pill-wild    { color: var(--wild);    border-color: var(--wild);    animation-delay:1.2s; background:rgba(199,125,255,.1); }
+@keyframes bobble { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-7px) rotate(1deg)} }
+
+.diff-wrap { display:flex; flex-direction:column; gap:10px; align-items:center; }
+.diff-label { font-family:'VT323',monospace; font-size:18px; letter-spacing:3px; color:rgba(255,255,255,.4); }
+.diff-row { display:flex; gap:10px; }
+.diff-btn {
+  font-family:'Boogaloo',cursive; font-size:17px;
+  padding:9px 22px; border-radius:12px;
+  background:rgba(255,255,255,.05); color:rgba(255,255,255,.5);
+  border:3px solid rgba(255,255,255,.15); cursor:pointer;
+  transition:all .2s; box-shadow:3px 3px 0 rgba(0,0,0,.3);
+}
+.diff-btn:hover, .diff-btn.sel {
+  background:var(--wild); border-color:#8b3db8; color:white;
+  transform:translate(-2px,-2px); box-shadow:5px 5px 0 rgba(0,0,0,.4);
+}
+
+.play-btn {
+  font-family:'Boogaloo',cursive; font-size:26px; letter-spacing:3px;
+  padding:16px 64px; border-radius:16px; border:4px solid #7a0040; cursor:pointer;
+  background:linear-gradient(160deg, var(--music) 0%, #b5006a 100%);
+  color:white;
+  box-shadow: 6px 6px 0 #5a0030, 0 0 40px rgba(255,60,172,.4);
+  transition:all .15s; position:relative; overflow:hidden;
+}
+.play-btn:hover { transform:translate(-3px,-3px); box-shadow:9px 9px 0 #5a0030, 0 0 60px rgba(255,60,172,.6); }
+.play-btn:active { transform:translate(3px,3px); box-shadow:2px 2px 0 #5a0030; }
+.play-btn::after {
+  content:''; position:absolute; top:0; left:-70%; width:40%; height:100%;
+  background:rgba(255,255,255,.25); transform:skewX(-20deg);
+  animation:shine 3s infinite 1.5s;
+}
+@keyframes shine { 0%,100%{left:-70%} 50%{left:130%} }
+
+/* ═══════════════════════════════════════
+   BOARD SCREEN
+═══════════════════════════════════════ */
+#board { gap: 14px; padding: 14px 14px 20px; }
+
+/* Cartoon HUD bar */
+.hud {
+  display:flex; justify-content:space-between; align-items:center;
+  width:100%; max-width:680px; gap:12px; flex-wrap:wrap;
+  background: rgba(255,255,255,.06);
+  border: 3px solid rgba(255,255,255,.15);
+  border-radius: 18px; padding: 10px 18px;
+  box-shadow: 4px 4px 0 rgba(0,0,0,.3);
+}
+.hud-logo {
+  font-family:'Boogaloo',cursive; font-size:24px; color:var(--music);
+  -webkit-text-stroke: 1px #7a0040;
+  text-shadow: 3px 3px 0 #7a0040;
+}
+.hud-stats { display:flex; gap:18px; }
+.stat { text-align:center; }
+.stat-val { font-family:'VT323',monospace; font-size:30px; line-height:1; }
+.stat-lbl { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.35); }
+.score-val { color:var(--cinema); }
+.lives-val { color:var(--music); }
+.combo-val { color:var(--cartoon); }
+
+/* Wedge tray — cartoon style */
+.wedge-tray {
+  display:flex; gap:10px; align-items:center;
+  background:rgba(255,255,255,.05);
+  border:3px solid rgba(255,255,255,.12);
+  padding:10px 20px; border-radius:16px;
+  width:100%; max-width:680px;
+  flex-wrap:wrap; justify-content:center;
+  box-shadow: 4px 4px 0 rgba(0,0,0,.25);
+}
+.wedge-tray-label {
+  font-family:'VT323',monospace; font-size:15px;
+  letter-spacing:2px; color:rgba(255,255,255,.3);
+}
+.wedge-slot {
+  width:38px; height:38px; border-radius:50%;
+  border:3px dashed rgba(255,255,255,.18);
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; transition:all .35s;
+  position:relative;
+}
+.wedge-slot.earned {
+  border-style:solid; border-width:3px;
+  box-shadow:0 0 16px currentColor, 4px 4px 0 rgba(0,0,0,.3);
+  animation: wedgePop .4s cubic-bezier(.68,-.55,.27,1.55);
+}
+@keyframes wedgePop { 0%{transform:scale(0) rotate(-180deg)} 100%{transform:scale(1) rotate(0)} }
+.ws-music   { color:var(--music);   border-color:var(--music); }
+.ws-cinema  { color:var(--cinema);  border-color:var(--cinema); }
+.ws-cartoon { color:var(--cartoon); border-color:var(--cartoon); }
+.ws-world   { color:var(--world);   border-color:var(--world); }
+.ws-wild    { color:var(--wild);    border-color:var(--wild); }
+
+/* BOARD */
+.board-wrap {
+  position:relative; width:100%; max-width:480px;
+  aspect-ratio:1; flex-shrink:0;
+}
+#board-svg {
+  width:100%; height:100%;
+  filter:drop-shadow(0 8px 40px rgba(100,50,200,.5)) drop-shadow(0 2px 8px rgba(0,0,0,.6));
+  overflow: visible;
+}
+.token-wrap { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; }
+.token {
+  position:absolute;
+  width:clamp(28px,6.5%,42px); height:clamp(28px,6.5%,42px);
+  transform:translate(-50%,-50%);
+  transition:top 0.55s cubic-bezier(.68,-.55,.27,1.55), left 0.55s cubic-bezier(.68,-.55,.27,1.55);
+  z-index:10; filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));
+}
+.token-inner {
+  width:100%; height:100%; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff 0%, #ffe066 40%, #f9c23c 70%, #b8860b 100%);
+  border:3px solid white;
+  box-shadow:0 0 16px rgba(249,194,60,.9), 0 4px 10px rgba(0,0,0,.5), inset 0 -3px 6px rgba(0,0,0,.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:clamp(12px,2.5%,18px);
+  animation:tokenBounce 1.5s ease-in-out infinite;
+}
+@keyframes tokenBounce { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-4px) scale(1.05)} }
+
+/* ROLL */
+.roll-area { display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; max-width:480px; }
+
+#dice-display {
+  font-size:52px; line-height:1;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));
+  transition:transform .1s;
+}
+#dice-display.rolling { animation:rollDice .5s ease; }
+@keyframes rollDice { 0%,100%{transform:rotate(0)scale(1)} 25%{transform:rotate(-25deg)scale(1.3)} 75%{transform:rotate(25deg)scale(1.3)} }
+
+.roll-result { font-family:'VT323',monospace; font-size:20px; letter-spacing:2px; color:rgba(255,255,255,.5); min-height:26px; text-align:center; }
+
+.roll-btn {
+  width:100%; font-family:'Boogaloo',cursive; font-size:21px;
+  padding:14px; border-radius:16px;
+  border:4px solid #1a5f7a;
+  background:linear-gradient(160deg, var(--world), #1a90c0);
+  color:white; letter-spacing:2px;
+  box-shadow: 5px 5px 0 #0d3a50, 0 0 20px rgba(60,200,255,.3);
+  cursor:pointer; transition:all .15s;
+}
+.roll-btn:hover:not(:disabled) { transform:translate(-2px,-2px); box-shadow:7px 7px 0 #0d3a50; }
+.roll-btn:active:not(:disabled) { transform:translate(3px,3px); box-shadow:1px 1px 0 #0d3a50; }
+.roll-btn:disabled { opacity:.4; cursor:default; transform:none; }
+
+/* ═══════════════════════════════════════
+   QUESTION MODAL
+═══════════════════════════════════════ */
+.modal-overlay {
+  position:fixed; inset:0; z-index:50;
+  display:none; align-items:center; justify-content:center;
+  padding:16px;
+  background:rgba(5,2,18,.85); backdrop-filter:blur(8px);
+}
+.modal-overlay.open { display:flex; }
+
+.q-modal {
+  background:linear-gradient(160deg, #1c1040 0%, #120a28 100%);
+  border:4px solid rgba(255,255,255,.15);
+  border-radius:24px;
+  padding:26px 26px 22px;
+  width:100%; max-width:640px;
+  animation:modalPop .35s cubic-bezier(.68,-.55,.27,1.55);
+  position:relative;
+  box-shadow: 8px 8px 0 rgba(0,0,0,.5), 0 0 60px rgba(100,50,200,.3);
+  /* cartoon jagged top border via SVG clip */
+  overflow: hidden;
+}
+/* cartoon zigzag top decoration */
+.q-modal::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:6px;
+  background: repeating-linear-gradient(90deg,
+    var(--music) 0px, var(--music) 20px,
+    var(--cinema) 20px, var(--cinema) 40px,
+    var(--cartoon) 40px, var(--cartoon) 60px,
+    var(--world) 60px, var(--world) 80px,
+    var(--wild) 80px, var(--wild) 100px
+  );
+}
+@keyframes modalPop { from{transform:scale(.7) rotate(-4deg);opacity:0} to{transform:none;opacity:1} }
+
+.q-cat-tag {
+  display:inline-block;
+  font-family:'Boogaloo',cursive; font-size:13px; letter-spacing:3px;
+  padding:5px 16px; border-radius:30px; margin-bottom:18px; text-transform:uppercase;
+  margin-top:6px;
+  box-shadow: 3px 3px 0 rgba(0,0,0,.4);
+}
+.tag-music   { background:var(--music);   color:#000; border:2px solid #7a0040; }
+.tag-cinema  { background:var(--cinema);  color:#000; border:2px solid #8a6000; }
+.tag-cartoon { background:var(--cartoon); color:#000; border:2px solid #006b3c; }
+.tag-world   { background:var(--world);   color:#000; border:2px solid #0a5a7a; }
+.tag-wild    { background:var(--wild);    color:#fff; border:2px solid #5a1890; }
+.tag-bonus   { background:var(--bonus);   color:#000; border:2px solid #8a3a00; }
+
+.q-points-tag {
+  float:right; font-family:'VT323',monospace; font-size:22px;
+  color:var(--cinema); border:2px solid var(--cinema);
+  padding:2px 12px; border-radius:8px;
+  box-shadow:2px 2px 0 rgba(0,0,0,.4);
+  margin-top:6px;
+}
+
+.q-timer { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.q-timer-bar { flex:1; height:10px; background:rgba(255,255,255,.08); border-radius:10px; overflow:hidden; border:2px solid rgba(255,255,255,.1); }
+.q-timer-fill { height:100%; border-radius:10px; transition:width 1s linear,background .5s; }
+.q-timer-num { font-family:'VT323',monospace; font-size:26px; min-width:30px; text-align:right; }
+
+.q-diff { display:flex; gap:5px; margin-bottom:12px; }
+.dd { width:10px;height:10px; border-radius:50%; background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.08); }
+.dd.on { background:var(--cinema); border-color:#8a6000; box-shadow:0 0 6px var(--cinema); }
+
+.q-text {
+  font-size:clamp(16px,2.8vw,21px); font-weight:900; line-height:1.45;
+  margin-bottom:20px; color:white;
+}
+
+.q-hint {
+  font-size:13px; font-style:italic; color:rgba(255,255,255,.45);
+  border-left:4px solid var(--wild); padding:8px 14px;
+  margin-bottom:18px; background:rgba(199,125,255,.08); border-radius:0 10px 10px 0;
+}
+
+.q-opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.q-opt {
+  background:rgba(255,255,255,.06); border:3px solid rgba(255,255,255,.12);
+  color:white; padding:13px 14px; border-radius:14px;
+  cursor:pointer; font-family:'Nunito',sans-serif; font-weight:700; font-size:14px;
+  text-align:left; transition:all .15s; line-height:1.3;
+  box-shadow:3px 3px 0 rgba(0,0,0,.3);
+}
+.q-opt:hover:not(:disabled) {
+  background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.35);
+  transform:translate(-2px,-2px); box-shadow:5px 5px 0 rgba(0,0,0,.35);
+}
+.q-opt:active:not(:disabled) { transform:translate(1px,1px); box-shadow:1px 1px 0 rgba(0,0,0,.3); }
+.q-opt.correct {
+  background:rgba(60,255,160,.18); border-color:var(--cartoon);
+  color:var(--cartoon); box-shadow:3px 3px 0 #006b3c;
+}
+.q-opt.wrong {
+  background:rgba(255,60,172,.18); border-color:var(--music);
+  color:var(--music); box-shadow:3px 3px 0 #7a0040;
+}
+.q-opt:disabled { cursor:default; transform:none; }
+
+.opt-letter {
+  display:inline-flex; width:22px; height:22px;
+  background:rgba(255,255,255,.12); border-radius:50%;
+  align-items:center; justify-content:center;
+  font-size:11px; font-weight:900; margin-right:8px;
+  flex-shrink:0; border:2px solid rgba(255,255,255,.15);
+}
+
+.q-feedback {
+  margin-top:16px; padding:13px 16px; border-radius:14px;
+  font-weight:700; font-size:14px; line-height:1.5;
+  display:none; border-width:3px; border-style:solid;
+}
+.q-feedback.show { display:block; animation:fadeInUp .3s; }
+@keyframes fadeInUp { from{transform:translateY(10px);opacity:0} to{transform:none;opacity:1} }
+.q-feedback.ok  { background:rgba(60,255,160,.1); border-color:var(--cartoon); color:var(--cartoon); box-shadow:3px 3px 0 #006b3c; }
+.q-feedback.ko  { background:rgba(255,60,172,.1);  border-color:var(--music);   color:var(--music);   box-shadow:3px 3px 0 #7a0040; }
+
+.q-next-btn {
+  width:100%; margin-top:12px; padding:13px;
+  font-family:'Boogaloo',cursive; font-size:19px; letter-spacing:2px;
+  background:linear-gradient(160deg,var(--music),var(--wild));
+  color:white; border:3px solid #5a1890; border-radius:14px; cursor:pointer;
+  box-shadow:4px 4px 0 #3a0060; transition:all .15s; display:none;
+}
+.q-next-btn.show { display:block; }
+.q-next-btn:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 #3a0060; }
+.q-next-btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #3a0060; }
+
+/* SPECIAL MODAL */
+.special-modal {
+  background:linear-gradient(160deg, #1c1040, #120a28);
+  border:4px solid rgba(255,255,255,.18);
+  border-radius:24px; padding:36px 28px; text-align:center;
+  width:100%; max-width:440px;
+  animation:specialBounce .5s cubic-bezier(.68,-.55,.27,1.55);
+  box-shadow:8px 8px 0 rgba(0,0,0,.5);
+  position:relative; overflow:hidden;
+}
+.special-modal::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:6px;
+  background:linear-gradient(90deg, var(--bonus), var(--cinema), var(--bonus));
+}
+@keyframes specialBounce { from{transform:scale(.4)rotate(10deg);opacity:0} to{transform:none;opacity:1} }
+.special-icon { font-size:70px; margin-bottom:12px; display:block; animation:wobble 1s ease infinite; }
+@keyframes wobble { 0%,100%{transform:rotate(-5deg)scale(1)} 50%{transform:rotate(5deg)scale(1.1)} }
+.special-title { font-family:'Boogaloo',cursive; font-size:32px; margin-bottom:8px; -webkit-text-stroke:1.5px rgba(0,0,0,.3); }
+.special-desc { font-size:14px; color:rgba(255,255,255,.65); margin-bottom:22px; line-height:1.5; }
+.special-ok {
+  font-family:'Boogaloo',cursive; font-size:20px; letter-spacing:2px;
+  padding:13px 50px; border-radius:14px; border:3px solid #1a5a3c; cursor:pointer;
+  background:linear-gradient(160deg,var(--cartoon),#20c070); color:black;
+  box-shadow:4px 4px 0 #0a3a20; transition:all .15s;
+}
+.special-ok:hover { transform:translate(-2px,-2px); box-shadow:6px 6px 0 #0a3a20; }
+
+/* ═══════════════════════════════════════
+   END SCREEN
+═══════════════════════════════════════ */
+#end {
+  text-align:center; gap:18px;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 40%, rgba(249,194,60,.12) 0%, transparent 60%),
+    var(--bg);
+}
+.end-trophy { font-size:88px; animation:trophySpin .8s cubic-bezier(.68,-.55,.27,1.55); filter:drop-shadow(0 6px 16px rgba(249,194,60,.6)); }
+@keyframes trophySpin { from{transform:rotate(-180deg)scale(0)} to{transform:rotate(0)scale(1)} }
+.end-title {
+  font-family:'Boogaloo',cursive;
+  font-size:clamp(42px,10vw,80px);
+  -webkit-text-stroke:3px rgba(0,0,0,.4);
+  paint-order:stroke fill;
+}
+.end-rating {
+  font-family:'Boogaloo',cursive; font-size:15px; letter-spacing:3px;
+  padding:8px 26px; border-radius:30px; display:inline-block;
+  box-shadow:4px 4px 0 rgba(0,0,0,.4); border:3px solid rgba(0,0,0,.2);
+}
+.end-score { font-family:'VT323',monospace; font-size:clamp(52px,12vw,90px); line-height:1; color:var(--cinema); text-shadow:4px 4px 0 #8a6000; }
+.end-score-lbl { font-size:12px; letter-spacing:3px; color:rgba(255,255,255,.4); text-transform:uppercase; }
+.end-breakdown {
+  background:rgba(255,255,255,.05); border:3px solid rgba(255,255,255,.1);
+  border-radius:18px; padding:20px 26px; width:100%; max-width:420px;
+  box-shadow:5px 5px 0 rgba(0,0,0,.3);
+}
+.brow {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 0; border-bottom:1px solid rgba(255,255,255,.06); font-size:14px;
+}
+.brow:last-child { border:none; }
+.brow .bval { font-family:'VT323',monospace; font-size:22px; color:var(--cinema); }
+.brow:last-child .bval { font-size:30px; }
+.end-wedges { display:flex; gap:8px; justify-content:center; margin-top:4px; }
+.ew { width:40px;height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; opacity:.2; transition:all .4s; border:3px solid transparent; }
+.ew.got { opacity:1; box-shadow:0 0 18px currentColor, 3px 3px 0 rgba(0,0,0,.4); animation:wedgePop .5s cubic-bezier(.68,-.55,.27,1.55) forwards; }
+.ew-music   { background:var(--music);   color:#000; border-color:#7a0040; }
+.ew-cinema  { background:var(--cinema);  color:#000; border-color:#8a6000; }
+.ew-cartoon { background:var(--cartoon); color:#000; border-color:#006b3c; }
+.ew-world   { background:var(--world);   color:#000; border-color:#0a5a7a; }
+.ew-wild    { background:var(--wild);    color:#fff; border-color:#5a1890; }
+.end-btns { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+.ebtn {
+  font-family:'Boogaloo',cursive; font-size:18px; letter-spacing:2px;
+  padding:13px 34px; border-radius:14px; cursor:pointer; transition:all .15s;
+}
+.ebtn-primary  { background:linear-gradient(160deg,var(--music),var(--wild)); color:white; border:3px solid #5a1890; box-shadow:4px 4px 0 #3a0060; }
+.ebtn-secondary{ background:rgba(255,255,255,.06); border:3px solid rgba(255,255,255,.2); color:white; box-shadow:3px 3px 0 rgba(0,0,0,.3); }
+.ebtn:hover { transform:translate(-2px,-2px); }
+.ebtn:active { transform:translate(2px,2px); }
+.ebtn-primary:hover { box-shadow:6px 6px 0 #3a0060; }
+.ebtn-secondary:hover { box-shadow:5px 5px 0 rgba(0,0,0,.3); }
+
+/* COMBO TOAST */
+#combo-toast {
+  position:fixed; top:25%; left:50%; transform:translate(-50%,-50%) scale(0);
+  background:var(--cinema); color:black; font-family:'Boogaloo',cursive; font-size:28px;
+  padding:10px 28px; border-radius:14px; z-index:200; pointer-events:none;
+  border:4px solid #8a6000; box-shadow:5px 5px 0 rgba(0,0,0,.5);
+}
+#combo-toast.show { animation:comboAnim 1.4s forwards; }
+@keyframes comboAnim {
+  0%  {transform:translate(-50%,-50%) scale(0) rotate(-10deg);opacity:0}
+  20% {transform:translate(-50%,-80%) scale(1.2) rotate(3deg);opacity:1}
+  70% {transform:translate(-50%,-80%) scale(1) rotate(0);opacity:1}
+  100%{transform:translate(-50%,-130%) scale(.7);opacity:0}
+}
+
+/* SPARKLE FX */
+.sparkle {
+  position:fixed; pointer-events:none; z-index:100; font-size:24px;
+  animation:sparkleFly .8s ease-out forwards;
+}
+@keyframes sparkleFly {
+  0%  { transform:translate(0,0) scale(1); opacity:1; }
+  100%{ transform:translate(var(--dx),var(--dy)) scale(0); opacity:0; }
+}
+
+@media(max-width:480px) {
+  .q-opts { grid-template-columns:1fr; }
+  .hud-stats { gap:12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ CARTOON BACKGROUND SVG ═══════════ -->
+<svg id="bg-canvas" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="40%" r="70%">
+      <stop offset="0%"   stop-color="#2a1050"/>
+      <stop offset="60%"  stop-color="#1a0a2e"/>
+      <stop offset="100%" stop-color="#0d0520"/>
+    </radialGradient>
+    <!-- Cartoon outline filter -->
+    <filter id="toon" x="-5%" y="-5%" width="110%" height="110%">
+      <feMorphology operator="dilate" radius="1.5" result="outline"/>
+      <feComposite in="outline" in2="SourceGraphic" operator="out" result="outlineOnly"/>
+      <feFlood flood-color="rgba(0,0,0,0.6)" result="color"/>
+      <feComposite in="color" in2="outlineOnly" operator="in" result="outlineColored"/>
+      <feMerge><feMergeNode in="outlineColored"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow2">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Sky gradient -->
+  <rect width="1440" height="900" fill="url(#bgGrad)"/>
+
+  <!-- STARS - twinkling -->
+  <g id="stars">
+    <circle cx="80"  cy="60"  r="2.5" fill="white" class="star-twinkle" style="animation-duration:2.1s;animation-delay:.0s"/>
+    <circle cx="210" cy="30"  r="2"   fill="white" class="star-twinkle" style="animation-duration:1.7s;animation-delay:.4s"/>
+    <circle cx="380" cy="80"  r="3"   fill="#FFE066" class="star-twinkle" style="animation-duration:2.5s;animation-delay:.2s"/>
+    <circle cx="520" cy="20"  r="2"   fill="white" class="star-twinkle" style="animation-duration:1.9s;animation-delay:.8s"/>
+    <circle cx="700" cy="50"  r="2.5" fill="white" class="star-twinkle" style="animation-duration:2.3s;animation-delay:.1s"/>
+    <circle cx="900" cy="35"  r="2"   fill="#C77DFF" class="star-twinkle" style="animation-duration:1.6s;animation-delay:.6s"/>
+    <circle cx="1100" cy="70" r="3"   fill="white" class="star-twinkle" style="animation-duration:2.8s;animation-delay:.3s"/>
+    <circle cx="1300" cy="25" r="2"   fill="#3CC8FF" class="star-twinkle" style="animation-duration:2.0s;animation-delay:.9s"/>
+    <circle cx="1380" cy="90" r="2.5" fill="white" class="star-twinkle" style="animation-duration:1.8s;animation-delay:.5s"/>
+    <circle cx="160" cy="130" r="2"   fill="#FF3CAC" class="star-twinkle" style="animation-duration:2.2s;animation-delay:.7s"/>
+    <circle cx="450" cy="150" r="2"   fill="white" class="star-twinkle" style="animation-duration:2.6s;animation-delay:.3s"/>
+    <circle cx="650" cy="110" r="3"   fill="#FFE066" class="star-twinkle" style="animation-duration:1.5s;animation-delay:1.0s"/>
+    <circle cx="950" cy="120" r="2"   fill="white" class="star-twinkle" style="animation-duration:2.9s;animation-delay:.2s"/>
+    <circle cx="1200" cy="140" r="2.5" fill="#3CFFA0" class="star-twinkle" style="animation-duration:2.1s;animation-delay:.8s"/>
+    <!-- Cartoon 4-point stars -->
+    <path d="M340,45 L344,55 L354,59 L344,63 L340,73 L336,63 L326,59 L336,55 Z" fill="#FFE066" class="star-twinkle" style="animation-duration:2.4s;animation-delay:.5s"/>
+    <path d="M1050,40 L1053,48 L1061,51 L1053,54 L1050,62 L1047,54 L1039,51 L1047,48 Z" fill="#FF3CAC" class="star-twinkle" style="animation-duration:1.9s;animation-delay:1.2s"/>
+    <path d="M800,25 L803,33 L811,36 L803,39 L800,47 L797,39 L789,36 L797,33 Z" fill="#3CC8FF" class="star-twinkle" style="animation-duration:2.7s;animation-delay:.0s"/>
+  </g>
+
+  <!-- SHOOTING STAR -->
+  <g id="shootingStar">
+    <line x1="200" y1="100" x2="320" y2="140" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.7">
+      <animate attributeName="opacity" values="0;0.8;0" dur="4s" repeatCount="indefinite" begin="2s"/>
+      <animateTransform attributeName="transform" type="translate" values="0,0;600,150" dur="4s" repeatCount="indefinite" begin="2s"/>
+    </line>
+    <circle cx="200" cy="100" r="3" fill="white" opacity="0">
+      <animate attributeName="opacity" values="0;1;0" dur="4s" repeatCount="indefinite" begin="2s"/>
+      <animateTransform attributeName="transform" type="translate" values="0,0;600,150" dur="4s" repeatCount="indefinite" begin="2s"/>
+    </circle>
+  </g>
+
+  <!-- CARTOON CLOUDS drifting -->
+  <!-- Cloud 1 (slow, top-left) -->
+  <g class="cloud" style="animation-duration:40s; animation-delay:0s; top:80px; left:0">
+    <g transform="translate(-180,60)" filter="url(#toon)">
+      <ellipse cx="90" cy="50" rx="70" ry="38" fill="rgba(255,255,255,0.08)"/>
+      <ellipse cx="130" cy="42" rx="50" ry="32" fill="rgba(255,255,255,0.08)"/>
+      <ellipse cx="60"  cy="55" rx="42" ry="28" fill="rgba(255,255,255,0.08)"/>
+      <ellipse cx="160" cy="52" rx="35" ry="26" fill="rgba(255,255,255,0.08)"/>
+    </g>
+  </g>
+  <!-- Cloud 2 (faster, lower) -->
+  <g class="cloud" style="animation-duration:28s; animation-delay:-12s;">
+    <g transform="translate(-100,700)" filter="url(#toon)">
+      <ellipse cx="80" cy="40" rx="60" ry="30" fill="rgba(255,180,255,0.06)"/>
+      <ellipse cx="115" cy="34" rx="44" ry="26" fill="rgba(255,180,255,0.06)"/>
+      <ellipse cx="50"  cy="44" rx="38" ry="24" fill="rgba(255,180,255,0.06)"/>
+    </g>
+  </g>
+  <!-- Cloud 3 -->
+  <g class="cloud" style="animation-duration:55s; animation-delay:-20s;">
+    <g transform="translate(-150,200)" filter="url(#toon)">
+      <ellipse cx="100" cy="45" rx="80" ry="35" fill="rgba(180,220,255,0.06)"/>
+      <ellipse cx="145" cy="38" rx="55" ry="30" fill="rgba(180,220,255,0.06)"/>
+      <ellipse cx="65"  cy="50" rx="48" ry="28" fill="rgba(180,220,255,0.06)"/>
+      <ellipse cx="175" cy="46" rx="36" ry="24" fill="rgba(180,220,255,0.06)"/>
+    </g>
+  </g>
+
+  <!-- LEFT SIDE: Cartoon character — little alien dude -->
+  <g transform="translate(30, 500)" filter="url(#toon)" opacity="0.85">
+    <!-- body -->
+    <ellipse cx="55" cy="110" rx="32" ry="42" fill="#3CC8FF"/>
+    <!-- head -->
+    <ellipse cx="55" cy="60" rx="38" ry="36" fill="#3CC8FF"/>
+    <!-- eyes -->
+    <ellipse cx="42" cy="55" rx="10" ry="12" fill="white"/>
+    <ellipse cx="68" cy="55" rx="10" ry="12" fill="white"/>
+    <circle  cx="44" cy="57" r="6" fill="#0a3a50"/>
+    <circle  cx="70" cy="57" r="6" fill="#0a3a50"/>
+    <circle  cx="46" cy="54" r="2" fill="white"/>
+    <circle  cx="72" cy="54" r="2" fill="white"/>
+    <!-- antenna -->
+    <line x1="55" y1="24" x2="40" y2="5" stroke="#3CC8FF" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="38" cy="3" r="5" fill="#FFE066"/>
+    <line x1="55" y1="24" x2="70" y2="8" stroke="#3CC8FF" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="72" cy="6" r="5" fill="#FF3CAC"/>
+    <!-- mouth smile -->
+    <path d="M42,72 Q55,82 68,72" stroke="#0a3a50" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- arms -->
+    <path d="M24,100 Q8,85 15,70" stroke="#3CC8FF" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <circle cx="13" cy="68" r="8" fill="#3CC8FF"/>
+    <path d="M86,100 Q102,85 95,70" stroke="#3CC8FF" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <circle cx="97" cy="68" r="8" fill="#3CC8FF"/>
+    <!-- legs -->
+    <path d="M42,148 Q38,168 32,180" stroke="#3CC8FF" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M68,148 Q72,168 78,180" stroke="#3CC8FF" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <!-- feet -->
+    <ellipse cx="30" cy="183" rx="14" ry="8" fill="#3CC8FF"/>
+    <ellipse cx="80" cy="183" rx="14" ry="8" fill="#3CC8FF"/>
+    <!-- cassette tape he's holding -->
+    <rect x="30" y="105" width="52" height="36" rx="5" fill="#1a0a2e" stroke="#FFE066" stroke-width="2"/>
+    <ellipse cx="42" cy="125" rx="7" ry="7" fill="#333" stroke="#FFE066" stroke-width="1.5"/>
+    <ellipse cx="68" cy="125" rx="7" ry="7" fill="#333" stroke="#FFE066" stroke-width="1.5"/>
+    <rect x="38" y="118" width="34" height="14" rx="2" fill="#2a1a50"/>
+    <!-- bobbing animation -->
+    <animateTransform attributeName="transform" type="translate" additive="sum"
+      values="0,0;0,-8;0,0" dur="2.2s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- RIGHT SIDE: Cartoon boom box -->
+  <g transform="translate(1310, 480)" filter="url(#toon)" opacity="0.8">
+    <!-- main body -->
+    <rect x="0" y="30" width="120" height="80" rx="12" fill="#FF3CAC"/>
+    <rect x="4" y="34" width="112" height="72" rx="10" fill="#e0008a"/>
+    <!-- speakers (left + right) -->
+    <circle cx="22" cy="70" r="18" fill="#1a0a2e" stroke="#FF3CAC" stroke-width="3"/>
+    <circle cx="22" cy="70" r="12" fill="#2a0a3e"/>
+    <circle cx="22" cy="70" r="5"  fill="#FF3CAC"/>
+    <circle cx="98" cy="70" r="18" fill="#1a0a2e" stroke="#FF3CAC" stroke-width="3"/>
+    <circle cx="98" cy="70" r="12" fill="#2a0a3e"/>
+    <circle cx="98" cy="70" r="5"  fill="#FF3CAC"/>
+    <!-- cassette window center -->
+    <rect x="42" y="48" width="36" height="26" rx="4" fill="#1a0a2e" stroke="#FFE066" stroke-width="2"/>
+    <ellipse cx="52" cy="64" rx="6" ry="6" fill="#333" stroke="#FFE066" stroke-width="1.5"/>
+    <ellipse cx="68" cy="64" rx="6" ry="6" fill="#333" stroke="#FFE066" stroke-width="1.5"/>
+    <rect x="48" y="58" width="24" height="10" rx="2" fill="#2a1a50"/>
+    <!-- handle -->
+    <path d="M20,30 Q60,10 100,30" stroke="#FF3CAC" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- buttons -->
+    <rect x="40" y="88" width="10" height="7" rx="2" fill="#FFE066"/>
+    <rect x="55" y="88" width="10" height="7" rx="2" fill="#3CFFA0"/>
+    <rect x="70" y="88" width="10" height="7" rx="2" fill="#3CC8FF"/>
+    <!-- musical notes floating -->
+    <text x="110" y="20" font-size="18" fill="#FF3CAC" opacity="0.8">♪
+      <animateTransform attributeName="transform" type="translate" additive="sum"
+        values="0,0;5,-20" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.8;0" dur="2s" repeatCount="indefinite"/>
+    </text>
+    <text x="125" y="35" font-size="14" fill="#FFE066" opacity="0">♫
+      <animateTransform attributeName="transform" type="translate" additive="sum"
+        values="0,0;8,-25" dur="2.5s" repeatCount="indefinite" begin="0.7s"/>
+      <animate attributeName="opacity" values="0;0.9;0" dur="2.5s" repeatCount="indefinite" begin="0.7s"/>
+    </text>
+    <!-- bobbing -->
+    <animateTransform attributeName="transform" type="translate" additive="sum"
+      values="0,0;0,-6;0,0" dur="1.8s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- BOTTOM LEFT: cartoon TV set -->
+  <g transform="translate(20, 720)" filter="url(#toon)" opacity="0.75">
+    <rect x="0" y="0" width="130" height="100" rx="14" fill="#C77DFF"/>
+    <rect x="8" y="8" width="114" height="76" rx="10" fill="#1a0a2e"/>
+    <!-- screen shine -->
+    <ellipse cx="38" cy="24" rx="18" ry="8" fill="rgba(255,255,255,0.12)" transform="rotate(-20,38,24)"/>
+    <!-- screen content: mini text -->
+    <text x="35" y="55" font-family="monospace" font-size="11" fill="#3CFFA0" text-anchor="middle">MTV</text>
+    <!-- legs -->
+    <rect x="30" y="98" width="14" height="20" rx="4" fill="#C77DFF"/>
+    <rect x="86" y="98" width="14" height="20" rx="4" fill="#C77DFF"/>
+    <!-- knobs -->
+    <circle cx="112" cy="25" r="7" fill="#FF3CAC"/>
+    <circle cx="112" cy="50" r="7" fill="#FFE066"/>
+    <!-- antenna -->
+    <line x1="40" y1="0" x2="20" y2="-30" stroke="#C77DFF" stroke-width="4" stroke-linecap="round"/>
+    <line x1="90" y1="0" x2="110" y2="-30" stroke="#C77DFF" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="18" cy="-32" r="5" fill="#FFE066"/>
+    <circle cx="112" cy="-32" r="5" fill="#FFE066"/>
+  </g>
+
+  <!-- BOTTOM RIGHT: cartoon game controller -->
+  <g transform="translate(1270, 740)" filter="url(#toon)" opacity="0.8">
+    <path d="M20,40 Q10,10 40,5 L120,5 Q150,10 140,40 L130,90 Q125,110 100,110 Q80,115 60,110 Q35,110 30,90 Z" fill="#3CFFA0"/>
+    <path d="M25,45 Q15,15 42,10 L118,10 Q145,15 135,45 L125,88 Q120,105 100,105 Q80,110 60,105 Q38,108 32,88 Z" fill="#20c070"/>
+    <!-- D-pad -->
+    <rect x="45" y="45" width="14" height="42" rx="4" fill="#1a0a2e"/>
+    <rect x="32" y="58" width="40" height="14" rx="4" fill="#1a0a2e"/>
+    <!-- buttons -->
+    <circle cx="100" cy="50" r="9" fill="#FF3CAC" stroke="#1a0a2e" stroke-width="2"/>
+    <circle cx="118" cy="65" r="9" fill="#FFE066" stroke="#1a0a2e" stroke-width="2"/>
+    <circle cx="100" cy="80" r="9" fill="#3CC8FF" stroke="#1a0a2e" stroke-width="2"/>
+    <circle cx="82"  cy="65" r="9" fill="#C77DFF" stroke="#1a0a2e" stroke-width="2"/>
+    <!-- select/start -->
+    <rect x="62" y="62" width="14" height="6" rx="3" fill="#1a0a2e"/>
+    <rect x="84" y="62" width="14" height="6" rx="3" fill="#1a0a2e"/>
+    <!-- pulse -->
+    <animateTransform attributeName="transform" type="translate" additive="sum"
+      values="0,0;0,-5;0,0" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- Floating stars/sparkles around edges -->
+  <g opacity="0.6">
+    <text x="1400" y="350" font-size="22" fill="#FFE066" class="star-twinkle" style="animation-duration:1.5s">✦</text>
+    <text x="15"   y="380" font-size="18" fill="#FF3CAC" class="star-twinkle" style="animation-duration:2s;animation-delay:.5s">✦</text>
+    <text x="1420" y="600" font-size="16" fill="#3CFFA0" class="star-twinkle" style="animation-duration:2.3s;animation-delay:.3s">★</text>
+    <text x="10"   y="650" font-size="20" fill="#C77DFF" class="star-twinkle" style="animation-duration:1.8s;animation-delay:.8s">✦</text>
+    <text x="700"  y="870" font-size="16" fill="#3CC8FF" class="star-twinkle" style="animation-duration:2.5s;animation-delay:.2s">✦</text>
+  </g>
+
+  <!-- ══════════════════════════════════════
+       EXTRA CARTOON DECORATIONS
+  ══════════════════════════════════════ -->
+
+  <!-- TOP CENTER: Disco ball spinning -->
+  <g transform="translate(700, 30)">
+    <animateTransform attributeName="transform" type="rotate"
+      values="0 720 80; 360 720 80" dur="8s" repeatCount="indefinite"/>
+    <!-- Ball body -->
+    <circle cx="720" cy="80" r="38" fill="#ccc" stroke="#888" stroke-width="2"/>
+    <!-- Mirror tiles -->
+    <g fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1">
+      <line x1="682" y1="80" x2="758" y2="80"/>
+      <line x1="690" y1="60" x2="750" y2="100"/>
+      <line x1="690" y1="100" x2="750" y2="60"/>
+      <line x1="720" y1="42" x2="720" y2="118"/>
+    </g>
+    <!-- Shine tiles -->
+    <rect x="700" y="62" width="10" height="8" rx="1" fill="rgba(255,60,172,0.7)" transform="rotate(-15,705,66)"/>
+    <rect x="722" y="58" width="8"  height="6" rx="1" fill="rgba(60,200,255,0.7)" transform="rotate(10,726,61)"/>
+    <rect x="712" y="80" width="9"  height="7" rx="1" fill="rgba(249,194,60,0.8)" transform="rotate(5,716,83)"/>
+    <rect x="730" y="74" width="8"  height="7" rx="1" fill="rgba(60,255,160,0.7)" transform="rotate(-8,734,77)"/>
+    <rect x="698" y="85" width="10" height="7" rx="1" fill="rgba(199,125,255,0.7)" transform="rotate(12,703,88)"/>
+    <rect x="716" y="96" width="8"  height="6" rx="1" fill="rgba(255,60,172,0.6)" transform="rotate(-5,720,99)"/>
+    <!-- Disco sparkles radiating out -->
+    <line x1="720" y1="42" x2="720" y2="28" stroke="#FFE066" stroke-width="2" opacity="0.6" stroke-linecap="round"/>
+    <line x1="758" y1="80" x2="774" y2="80" stroke="#FF3CAC" stroke-width="2" opacity="0.6" stroke-linecap="round"/>
+    <line x1="682" y1="80" x2="666" y2="80" stroke="#3CC8FF" stroke-width="2" opacity="0.6" stroke-linecap="round"/>
+    <line x1="747" y1="53" x2="758" y2="42" stroke="#3CFFA0" stroke-width="2" opacity="0.6" stroke-linecap="round"/>
+    <line x1="693" y1="53" x2="682" y2="42" stroke="#C77DFF" stroke-width="2" opacity="0.6" stroke-linecap="round"/>
+    <!-- Hanging wire -->
+    <line x1="720" y1="42" x2="720" y2="10" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+  </g>
+
+  <!-- TOP LEFT AREA: Cartoon film reel -->
+  <g transform="translate(200, 120)" opacity="0.7">
+    <animateTransform attributeName="transform" type="rotate"
+      values="0 230 150; 360 230 150" dur="6s" repeatCount="indefinite" additive="sum"/>
+    <circle cx="230" cy="150" r="36" fill="#1a0a2e" stroke="#F9C23C" stroke-width="4"/>
+    <circle cx="230" cy="150" r="14" fill="#2a1a50" stroke="#F9C23C" stroke-width="3"/>
+    <circle cx="230" cy="150" r="5"  fill="#F9C23C"/>
+    <!-- Reel holes -->
+    <circle cx="230" cy="122" r="7" fill="#0d0520" stroke="#F9C23C" stroke-width="2"/>
+    <circle cx="255" cy="164" r="7" fill="#0d0520" stroke="#F9C23C" stroke-width="2"/>
+    <circle cx="205" cy="164" r="7" fill="#0d0520" stroke="#F9C23C" stroke-width="2"/>
+    <!-- Film strip tail -->
+    <path d="M230,186 Q270,210 290,240" stroke="#F9C23C" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="222" y="186" width="16" height="8"  rx="2" fill="#2a1a50" stroke="#F9C23C" stroke-width="1.5"/>
+    <rect x="274" y="218" width="14" height="6"  rx="2" fill="#2a1a50" stroke="#F9C23C" stroke-width="1.5" transform="rotate(25,281,221)"/>
+  </g>
+
+  <!-- TOP RIGHT AREA: VHS cassette floating -->
+  <g transform="translate(1150, 100)" opacity="0.75">
+    <animateTransform attributeName="transform" type="translate" additive="sum"
+      values="0,0; 0,-12; 0,0" dur="3s" ease-in-out repeatCount="indefinite"/>
+    <!-- Cassette body -->
+    <rect x="0" y="20" width="110" height="72" rx="8" fill="#FF3CAC" stroke="#7a0040" stroke-width="3"/>
+    <rect x="6" y="26" width="98"  height="60" rx="6" fill="#d0006a"/>
+    <!-- Window -->
+    <rect x="18" y="34" width="74" height="40" rx="5" fill="#1a0a2e" stroke="#7a0040" stroke-width="2"/>
+    <ellipse cx="36" cy="58" rx="12" ry="12" fill="#2a0a3e" stroke="#FF3CAC" stroke-width="1.5"/>
+    <ellipse cx="36" cy="58" rx="6"  ry="6"  fill="#FF3CAC"/>
+    <ellipse cx="74" cy="58" rx="12" ry="12" fill="#2a0a3e" stroke="#FF3CAC" stroke-width="1.5"/>
+    <ellipse cx="74" cy="58" rx="6"  ry="6"  fill="#FF3CAC"/>
+    <!-- Label strip -->
+    <rect x="20" y="36" width="70" height="14" rx="3" fill="#FFE066" stroke="#8a6000" stroke-width="1.5"/>
+    <text x="55" y="47" font-family="VT323,monospace" font-size="10" fill="#1a0a2e" text-anchor="middle">90S REWIND</text>
+    <!-- Notch bottom -->
+    <rect x="44" y="88" width="22" height="8" rx="3" fill="#1a0a2e" stroke="#7a0040" stroke-width="1.5"/>
+    <!-- Shadow -->
+    <rect x="4" y="96" width="106" height="6" rx="3" fill="rgba(0,0,0,0.4)"/>
+  </g>
+
+  <!-- BOTTOM CENTER: Cartoon pizza slice (because 90s!) -->
+  <g transform="translate(660, 800)" opacity="0.65">
+    <animateTransform attributeName="transform" type="rotate"
+      values="-5 695 840; 5 695 840; -5 695 840" dur="2s" repeatCount="indefinite"/>
+    <!-- Crust -->
+    <path d="M695,800 L650,870 Q695,890 740,870 Z" fill="#c8860a" stroke="#7a3a00" stroke-width="3"/>
+    <!-- Cheese -->
+    <path d="M695,808 L655,872 Q695,882 735,872 Z" fill="#FFE066" stroke="#8a6000" stroke-width="2"/>
+    <!-- Sauce blobs -->
+    <ellipse cx="680" cy="840" rx="10" ry="8" fill="#FF3C3C" stroke="#aa0000" stroke-width="1.5"/>
+    <ellipse cx="705" cy="850" rx="8"  ry="7" fill="#FF3C3C" stroke="#aa0000" stroke-width="1.5"/>
+    <ellipse cx="720" cy="838" rx="7"  ry="6" fill="#FF3C3C" stroke="#aa0000" stroke-width="1.5"/>
+    <!-- Pepperoni -->
+    <circle cx="688" cy="845" r="7" fill="#cc3300" stroke="#882200" stroke-width="1.5"/>
+    <circle cx="710" cy="856" r="6" fill="#cc3300" stroke="#882200" stroke-width="1.5"/>
+  </g>
+
+  <!-- LEFT MID: Cartoon Saturn planet -->
+  <g transform="translate(30, 250)" opacity="0.6">
+    <animateTransform attributeName="transform" type="translate" additive="sum"
+      values="0,0; 0,-10; 0,0" dur="4s" repeatCount="indefinite"/>
+    <!-- Planet body -->
+    <circle cx="75" cy="310" r="42" fill="#C77DFF" stroke="#5a1890" stroke-width="4"/>
+    <!-- Craters -->
+    <circle cx="62" cy="300" r="8"  fill="rgba(0,0,0,0.2)" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+    <circle cx="88" cy="320" r="5"  fill="rgba(0,0,0,0.2)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+    <circle cx="70" cy="325" r="6"  fill="rgba(0,0,0,0.2)" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+    <!-- Ring -->
+    <ellipse cx="75" cy="310" rx="72" ry="20" fill="none" stroke="#FFE066" stroke-width="5" opacity="0.7"/>
+    <!-- Ring overlap front -->
+    <ellipse cx="75" cy="310" rx="72" ry="20" fill="none" stroke="#FFE066" stroke-width="5"
+      stroke-dasharray="110 115" opacity="0.7"/>
+    <!-- Ring inner -->
+    <ellipse cx="75" cy="310" rx="58" ry="15" fill="none" stroke="rgba(249,194,60,0.3)" stroke-width="3"/>
+    <!-- Little moon -->
+    <circle cx="148" cy="278" r="10" fill="#ccc" stroke="#888" stroke-width="2"/>
+    <circle cx="144" cy="275" r="3"  fill="rgba(0,0,0,0.2)"/>
+  </g>
+
+  <!-- RIGHT MID: Cartoon lightning bolt -->
+  <g transform="translate(1370, 300)" opacity="0.7">
+    <animateTransform attributeName="transform" type="scale" additive="sum"
+      values="1,1; 1.1,1.1; 1,1" dur="1.2s" repeatCount="indefinite"/>
+    <path d="M50,10 L20,55 L40,55 L10,100 L55,42 L35,42 Z"
+      fill="#FFE066" stroke="#8a6000" stroke-width="3" stroke-linejoin="round"/>
+    <!-- Inner shine -->
+    <path d="M44,18 L28,50 L42,50" fill="rgba(255,255,255,0.3)" stroke="none"/>
+  </g>
+
+  <!-- SECOND SHOOTING STAR (different direction) -->
+  <g>
+    <line x1="1200" y1="200" x2="1050" y2="270" stroke="#C77DFF" stroke-width="2.5" stroke-linecap="round" opacity="0">
+      <animate attributeName="opacity" values="0;0.9;0" dur="5s" repeatCount="indefinite" begin="6s"/>
+      <animateTransform attributeName="transform" type="translate" values="0,0;-500,150" dur="5s" repeatCount="indefinite" begin="6s"/>
+    </line>
+    <circle cx="1200" cy="200" r="4" fill="#C77DFF" opacity="0">
+      <animate attributeName="opacity" values="0;1;0" dur="5s" repeatCount="indefinite" begin="6s"/>
+      <animateTransform attributeName="transform" type="translate" values="0,0;-500,150" dur="5s" repeatCount="indefinite" begin="6s"/>
+    </circle>
+  </g>
+
+  <!-- BOTTOM RIGHT AREA: Cartoon boom box character (with face!) -->
+  <g transform="translate(1300, 580)" opacity="0.8" filter="url(#toon)">
+    <!-- Boxy body -->
+    <rect x="0"  y="0"   width="120" height="90"  rx="14" fill="#3CFFA0" stroke="#006b3c" stroke-width="4"/>
+    <rect x="5"  y="5"   width="110" height="80"  rx="12" fill="#20c070"/>
+    <!-- Face eyes -->
+    <ellipse cx="35" cy="38" rx="16" ry="18" fill="white" stroke="#006b3c" stroke-width="3"/>
+    <ellipse cx="85" cy="38" rx="16" ry="18" fill="white" stroke="#006b3c" stroke-width="3"/>
+    <circle  cx="37" cy="40" r="9"  fill="#1a0a2e"/>
+    <circle  cx="87" cy="40" r="9"  fill="#1a0a2e"/>
+    <circle  cx="39" cy="37" r="3"  fill="white"/>
+    <circle  cx="89" cy="37" r="3"  fill="white"/>
+    <!-- Mouth / speaker grille -->
+    <rect x="28" y="62" width="64" height="20" rx="6" fill="#1a0a2e" stroke="#006b3c" stroke-width="2"/>
+    <line x1="36" y1="66" x2="36" y2="78" stroke="#3CFFA0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="46" y1="64" x2="46" y2="80" stroke="#3CFFA0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="56" y1="64" x2="56" y2="80" stroke="#3CFFA0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="66" y1="64" x2="66" y2="80" stroke="#3CFFA0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="76" y1="66" x2="76" y2="78" stroke="#3CFFA0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="86" y1="68" x2="86" y2="76" stroke="#3CFFA0" stroke-width="2" stroke-linecap="round"/>
+    <!-- Arms -->
+    <path d="M0,40 Q-20,30 -15,15" stroke="#3CFFA0" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="-14" cy="12" r="9" fill="#3CFFA0" stroke="#006b3c" stroke-width="3"/>
+    <path d="M120,40 Q140,30 135,15" stroke="#3CFFA0" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="135" cy="12" r="9" fill="#3CFFA0" stroke="#006b3c" stroke-width="3"/>
+    <!-- Legs -->
+    <rect x="28"  y="88" width="22" height="24" rx="8" fill="#3CFFA0" stroke="#006b3c" stroke-width="3"/>
+    <rect x="70"  y="88" width="22" height="24" rx="8" fill="#3CFFA0" stroke="#006b3c" stroke-width="3"/>
+    <!-- Feet -->
+    <ellipse cx="39"  cy="115" rx="16" ry="9" fill="#3CFFA0" stroke="#006b3c" stroke-width="3"/>
+    <ellipse cx="81"  cy="115" rx="16" ry="9" fill="#3CFFA0" stroke="#006b3c" stroke-width="3"/>
+    <!-- Musical notes from head -->
+    <text x="40" y="-10" font-size="20" fill="#FFE066" stroke="#8a6000" stroke-width="1" paint-order="stroke fill">♪
+      <animateTransform attributeName="transform" type="translate" additive="sum"
+        values="0,0; -10,-30" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="1;0" dur="2s" repeatCount="indefinite"/>
+    </text>
+    <text x="70" y="-5" font-size="16" fill="#FF3CAC" stroke="#7a0040" stroke-width="1" paint-order="stroke fill">♫
+      <animateTransform attributeName="transform" type="translate" additive="sum"
+        values="0,0; 10,-28" dur="2.5s" repeatCount="indefinite" begin="0.8s"/>
+      <animate attributeName="opacity" values="0;1;0" dur="2.5s" repeatCount="indefinite" begin="0.8s"/>
+    </text>
+    <!-- Bobbing animation -->
+    <animateTransform attributeName="transform" type="translate" additive="sum"
+      values="0,0; 0,-8; 0,0" dur="1.6s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- TOP LEFT: Cartoon sunglasses star character -->
+  <g transform="translate(80, 130)" opacity="0.75" filter="url(#toon)">
+    <!-- Body star shape -->
+    <path d="M60,10 L68,42 L100,38 L76,58 L86,90 L60,72 L34,90 L44,58 L20,38 L52,42 Z"
+      fill="#FFE066" stroke="#8a6000" stroke-width="4"/>
+    <!-- Face -->
+    <circle cx="60" cy="54" r="24" fill="#FFE066" stroke="#8a6000" stroke-width="3"/>
+    <!-- Sunglasses -->
+    <rect x="38" y="46" width="20" height="14" rx="5" fill="#1a0a2e" stroke="#8a6000" stroke-width="2"/>
+    <rect x="62" y="46" width="20" height="14" rx="5" fill="#1a0a2e" stroke="#8a6000" stroke-width="2"/>
+    <line x1="58" y1="53" x2="62" y2="53" stroke="#8a6000" stroke-width="2"/>
+    <!-- Lens shine -->
+    <ellipse cx="44" cy="50" rx="4" ry="3" fill="rgba(255,255,255,0.3)" transform="rotate(-15,44,50)"/>
+    <ellipse cx="68" cy="50" rx="4" ry="3" fill="rgba(255,255,255,0.3)" transform="rotate(-15,68,50)"/>
+    <!-- Smile -->
+    <path d="M48,66 Q60,76 72,66" stroke="#8a6000" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Arms -->
+    <path d="M20,38 Q5,25 8,10"  stroke="#FFE066" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M100,38 Q115,25 112,10" stroke="#FFE066" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="8"   cy="8"  r="7" fill="#FFE066" stroke="#8a6000" stroke-width="2"/>
+    <circle cx="112" cy="8"  r="7" fill="#FFE066" stroke="#8a6000" stroke-width="2"/>
+    <!-- Bounce -->
+    <animateTransform attributeName="transform" type="rotate" additive="sum"
+      values="-8 60 54; 8 60 54; -8 60 54" dur="3s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- BOTTOM LEFT AREA: Cartoon ghost with headphones -->
+  <g transform="translate(50, 640)" opacity="0.72" filter="url(#toon)">
+    <!-- Headphone band -->
+    <path d="M20,60 Q60,20 100,60" stroke="#FF3CAC" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <!-- Headphone cups -->
+    <ellipse cx="18"  cy="65" rx="14" ry="16" fill="#FF3CAC" stroke="#7a0040" stroke-width="3"/>
+    <ellipse cx="102" cy="65" rx="14" ry="16" fill="#FF3CAC" stroke="#7a0040" stroke-width="3"/>
+    <ellipse cx="18"  cy="65" rx="7"  ry="8"  fill="#2a0a3e"/>
+    <ellipse cx="102" cy="65" rx="7"  ry="8"  fill="#2a0a3e"/>
+    <!-- Ghost body -->
+    <path d="M30,70 Q30,30 60,25 Q90,30 90,70 L90,105 Q80,115 70,105 Q60,118 50,105 Q40,115 30,105 Z"
+      fill="rgba(255,255,255,0.85)" stroke="#ccc" stroke-width="3"/>
+    <!-- Ghost eyes -->
+    <ellipse cx="48" cy="62" rx="8" ry="10" fill="#1a0a2e"/>
+    <ellipse cx="72" cy="62" rx="8" ry="10" fill="#1a0a2e"/>
+    <circle  cx="50" cy="60" r="3"  fill="white"/>
+    <circle  cx="74" cy="60" r="3"  fill="white"/>
+    <!-- Ghost mouth (happy O) -->
+    <ellipse cx="60" cy="80" rx="8" ry="6" fill="#1a0a2e"/>
+    <!-- Wavy bottom -->
+    <!-- Ghost floating -->
+    <animateTransform attributeName="transform" type="translate" additive="sum"
+      values="0,0; 0,-12; 0,0" dur="2.8s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- SCATTERED CARTOON SPEECH BUBBLES -->
+  <!-- "WOW!" bubble top right -->
+  <g transform="translate(1350, 170)" opacity="0.55">
+    <rect x="0" y="0" width="80" height="38" rx="14" fill="#FF3CAC" stroke="#7a0040" stroke-width="3"/>
+    <path d="M10,38 L0,55 L22,38 Z" fill="#FF3CAC" stroke="#7a0040" stroke-width="3" stroke-linejoin="round"/>
+    <text x="40" y="25" font-family="Boogaloo,cursive" font-size="18" fill="white" text-anchor="middle"
+      stroke="rgba(0,0,0,0.3)" stroke-width="1" paint-order="stroke fill">WOW!</text>
+    <animateTransform attributeName="transform" type="translate" additive="sum"
+      values="0,0; 0,-6; 0,0" dur="2.4s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- "GROOVY!" bubble bottom left area -->
+  <g transform="translate(160, 780)" opacity="0.5">
+    <rect x="0" y="0" width="100" height="38" rx="14" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+    <path d="M85,38 L100,55 L78,38 Z" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3" stroke-linejoin="round"/>
+    <text x="50" y="25" font-family="Boogaloo,cursive" font-size="17" fill="white" text-anchor="middle"
+      stroke="rgba(0,0,0,0.3)" stroke-width="1" paint-order="stroke fill">GROOVY!</text>
+    <animateTransform attributeName="transform" type="translate" additive="sum"
+      values="0,0; 0,-8; 0,0" dur="3.1s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- !! exclamation star top area -->
+  <g transform="translate(480, 60)" opacity="0.55" class="star-twinkle" style="animation-duration:1.8s;animation-delay:.4s">
+    <path d="M14,0 L17,10 L28,10 L19,16 L22,26 L14,20 L6,26 L9,16 L0,10 L11,10 Z" fill="#C77DFF" stroke="#5a1890" stroke-width="2"/>
+  </g>
+  <g transform="translate(940, 80)" opacity="0.5" class="star-twinkle" style="animation-duration:2.1s;animation-delay:.9s">
+    <path d="M14,0 L17,10 L28,10 L19,16 L22,26 L14,20 L6,26 L9,16 L0,10 L11,10 Z" fill="#3CFFA0" stroke="#006b3c" stroke-width="2"/>
+  </g>
+  <g transform="translate(1240, 460)" opacity="0.5" class="star-twinkle" style="animation-duration:1.5s;animation-delay:.2s">
+    <path d="M14,0 L17,10 L28,10 L19,16 L22,26 L14,20 L6,26 L9,16 L0,10 L11,10 Z" fill="#FFE066" stroke="#8a6000" stroke-width="2"/>
+  </g>
+</svg>
+
+<!-- ═══════════════════════════════════════
+     INTRO SCREEN
+═══════════════════════════════════════ -->
+<div id="intro" class="screen active">
+
+  <!-- Corner cartoon decorations (absolute) -->
+  <svg style="position:absolute;top:10px;left:10px;width:90px;height:90px;overflow:visible;pointer-events:none" viewBox="0 0 90 90">
+    <!-- little star character top-left -->
+    <path d="M45,5 L52,32 L80,30 L58,48 L66,76 L45,60 L24,76 L32,48 L10,30 L38,32 Z"
+      fill="#FFE066" stroke="#8a6000" stroke-width="3"/>
+    <circle cx="38" cy="40" r="5" fill="#1a0a2e"/>
+    <circle cx="52" cy="40" r="5" fill="#1a0a2e"/>
+    <circle cx="40" cy="38" r="1.5" fill="white"/>
+    <circle cx="54" cy="38" r="1.5" fill="white"/>
+    <path d="M38,52 Q45,58 52,52" stroke="#8a6000" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <animateTransform attributeName="transform" type="rotate" values="-8 45 45;8 45 45;-8 45 45" dur="3s" repeatCount="indefinite"/>
+  </svg>
+
+  <svg style="position:absolute;top:10px;right:10px;width:80px;height:80px;overflow:visible;pointer-events:none" viewBox="0 0 80 80">
+    <!-- VHS tape top-right -->
+    <rect x="4" y="14" width="72" height="48" rx="8" fill="#C77DFF" stroke="#5a1890" stroke-width="3"/>
+    <rect x="10" y="20" width="60" height="36" rx="6" fill="#2a0a3e"/>
+    <ellipse cx="26" cy="40" rx="10" ry="10" fill="#1a0a2e" stroke="#C77DFF" stroke-width="2"/>
+    <ellipse cx="54" cy="40" rx="10" ry="10" fill="#1a0a2e" stroke="#C77DFF" stroke-width="2"/>
+    <ellipse cx="26" cy="40" rx="4"  ry="4"  fill="#C77DFF"/>
+    <ellipse cx="54" cy="40" rx="4"  ry="4"  fill="#C77DFF"/>
+    <rect x="32" y="32" width="16" height="8" rx="2" fill="#3a1a60"/>
+    <rect x="24" y="8" width="32" height="8" rx="3" fill="#FFE066" stroke="#8a6000" stroke-width="1.5"/>
+    <text x="40" y="15" font-family="VT323,monospace" font-size="7" fill="#1a0a2e" text-anchor="middle">90S REWIND</text>
+    <animateTransform attributeName="transform" type="translate" additive="sum" values="0,0;0,-5;0,0" dur="2.5s" repeatCount="indefinite"/>
+  </svg>
+
+  <svg style="position:absolute;bottom:14px;left:10px;width:75px;height:75px;overflow:visible;pointer-events:none" viewBox="0 0 75 75">
+    <!-- Game controller bottom-left -->
+    <path d="M14,28 Q8,6 28,4 L47,4 Q67,6 61,28 L56,60 Q52,72 46,72 Q38,75 29,72 Q23,72 19,60 Z" fill="#3CFFA0" stroke="#006b3c" stroke-width="3"/>
+    <rect x="22" y="22" width="8" height="24" rx="3" fill="#1a0a2e"/>
+    <rect x="14" y="30" width="24" height="8" rx="3" fill="#1a0a2e"/>
+    <circle cx="52" cy="28" r="6" fill="#FF3CAC" stroke="#1a0a2e" stroke-width="1.5"/>
+    <circle cx="62" cy="38" r="6" fill="#FFE066" stroke="#1a0a2e" stroke-width="1.5"/>
+    <circle cx="52" cy="48" r="6" fill="#3CC8FF" stroke="#1a0a2e" stroke-width="1.5"/>
+    <circle cx="42" cy="38" r="6" fill="#C77DFF" stroke="#1a0a2e" stroke-width="1.5"/>
+    <animateTransform attributeName="transform" type="rotate" values="-5 37 38;5 37 38;-5 37 38" dur="2.8s" repeatCount="indefinite"/>
+  </svg>
+
+  <svg style="position:absolute;bottom:14px;right:10px;width:75px;height:90px;overflow:visible;pointer-events:none" viewBox="0 0 75 90">
+    <!-- Cassette tape bottom-right -->
+    <rect x="2" y="8"  width="71" height="50" rx="8" fill="#FF3CAC" stroke="#7a0040" stroke-width="3"/>
+    <rect x="8" y="14" width="59" height="38" rx="6" fill="#c0006a"/>
+    <ellipse cx="22" cy="36" rx="11" ry="11" fill="#1a0a2e" stroke="#FF3CAC" stroke-width="2"/>
+    <ellipse cx="53" cy="36" rx="11" ry="11" fill="#1a0a2e" stroke="#FF3CAC" stroke-width="2"/>
+    <ellipse cx="22" cy="36" rx="5"  ry="5"  fill="#FF3CAC"/>
+    <ellipse cx="53" cy="36" rx="5"  ry="5"  fill="#FF3CAC"/>
+    <rect x="28" y="26" width="19" height="10" rx="3" fill="#2a0a3e" stroke="#7a0040" stroke-width="1"/>
+    <rect x="18" y="4"  width="39" height="10" rx="4" fill="#FFE066" stroke="#8a6000" stroke-width="2"/>
+    <text x="37" y="12" font-family="VT323,monospace" font-size="7" fill="#1a0a2e" text-anchor="middle">MIX TAPE</text>
+    <rect x="28" y="56" width="19" height="6" rx="3" fill="#1a0a2e" stroke="#7a0040" stroke-width="1.5"/>
+    <animateTransform attributeName="transform" type="translate" additive="sum" values="0,0;0,-4;0,0" dur="2.2s" repeatCount="indefinite"/>
+  </svg>
+  <div class="cartoon-tv">
+    <svg viewBox="0 0 340 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="tvGlow">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- TV body -->
+      <rect x="5" y="10" width="330" height="220" rx="22" fill="#C77DFF" stroke="#5a1890" stroke-width="4"/>
+      <rect x="5" y="10" width="330" height="220" rx="22" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+      <!-- Screen bezel -->
+      <rect x="18" y="22" width="250" height="176" rx="14" fill="#1a0a2e" stroke="#5a1890" stroke-width="3"/>
+      <!-- Screen glow -->
+      <rect x="20" y="24" width="246" height="172" rx="12" fill="#0d0520"/>
+      <rect x="20" y="24" width="246" height="172" rx="12" fill="none" stroke="rgba(199,125,255,0.4)" stroke-width="2"/>
+      <!-- Screen shine -->
+      <ellipse cx="80" cy="52" rx="52" ry="18" fill="rgba(255,255,255,0.06)" transform="rotate(-15,80,52)"/>
+      <!-- Title inside screen -->
+      <text x="143" y="90" font-family="Boogaloo,cursive" font-size="48" fill="#FF3CAC" text-anchor="middle"
+        stroke="#7a0040" stroke-width="3" paint-order="stroke fill" filter="url(#tvGlow)">90S</text>
+      <text x="143" y="148" font-family="Boogaloo,cursive" font-size="44" fill="#3CFFA0" text-anchor="middle"
+        stroke="#006b3c" stroke-width="3" paint-order="stroke fill" filter="url(#tvGlow)">REWIND</text>
+      <!-- Scan line effect -->
+      <rect x="20" y="24" width="246" height="172" rx="12" fill="url(#scanlines)" opacity="0.3"/>
+      <!-- Knobs on right -->
+      <circle cx="292" cy="70"  r="14" fill="#FF3CAC" stroke="#7a0040" stroke-width="3"/>
+      <circle cx="292" cy="108" r="14" fill="#FFE066" stroke="#8a6000" stroke-width="3"/>
+      <circle cx="292" cy="146" r="14" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+      <!-- Knob lines -->
+      <line x1="292" y1="60"  x2="292" y2="68"  stroke="rgba(0,0,0,0.5)" stroke-width="2" stroke-linecap="round"/>
+      <line x1="292" y1="98"  x2="292" y2="106" stroke="rgba(0,0,0,0.5)" stroke-width="2" stroke-linecap="round"/>
+      <line x1="292" y1="136" x2="292" y2="144" stroke="rgba(0,0,0,0.5)" stroke-width="2" stroke-linecap="round"/>
+      <!-- VHS slot -->
+      <rect x="18" y="206" width="250" height="16" rx="4" fill="#1a0a2e" stroke="#5a1890" stroke-width="2"/>
+      <rect x="90" y="208" width="100" height="12" rx="3" fill="#0d0520"/>
+      <!-- Antenna left -->
+      <line x1="80"  y1="10" x2="50"  y2="-25" stroke="#C77DFF" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="47" cy="-27" r="6" fill="#FFE066" stroke="#8a6000" stroke-width="2"/>
+      <!-- Antenna right -->
+      <line x1="200" y1="10" x2="230" y2="-25" stroke="#C77DFF" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="233" cy="-27" r="6" fill="#FF3CAC" stroke="#7a0040" stroke-width="2"/>
+      <!-- Legs -->
+      <rect x="80"  y="228" width="26" height="18" rx="5" fill="#C77DFF" stroke="#5a1890" stroke-width="3"/>
+      <rect x="172" y="228" width="26" height="18" rx="5" fill="#C77DFF" stroke="#5a1890" stroke-width="3"/>
+    </svg>
+  </div>
+
+  <div class="vhs-tag">📼 REWIND &amp; PLAY</div>
+
+  <div class="subtitle">— THE 90s TRIVIAL PURSUIT —</div>
+
+  <div class="cat-row">
+    <span class="pill pill-music">🎵 Music</span>
+    <span class="pill pill-cinema">🎬 Cinema</span>
+    <span class="pill pill-cartoon">📺 Cartoons</span>
+    <span class="pill pill-world">🌍 World</span>
+    <span class="pill pill-wild">⚡ Wild</span>
+  </div>
+
+  <p style="font-size:13px;color:rgba(255,255,255,.4);max-width:360px;text-align:center;line-height:1.7;background:rgba(255,255,255,.04);padding:12px 18px;border-radius:12px;border:2px solid rgba(255,255,255,.08);">
+    Roll the dice · Move your token · Collect <strong style="color:white">5 wedges</strong> (one per category) · Become a <strong style="color:var(--cinema)">90s Legend</strong>!
+  </p>
+
+  <div class="diff-wrap">
+    <div class="diff-label">⚡ DIFFICULTY</div>
+    <div class="diff-row">
+      <button class="diff-btn sel" id="d-easy"   onclick="setDiff('easy')">😎 Easy</button>
+      <button class="diff-btn"    id="d-medium"  onclick="setDiff('medium')">🔥 Medium</button>
+      <button class="diff-btn"    id="d-hard"    onclick="setDiff('hard')">💀 Hard</button>
+    </div>
+  </div>
+
+  <button class="play-btn" onclick="startGame()">▶ START GAME</button>
+</div>
+
+<!-- ═══════════════════════════════════════
+     BOARD SCREEN
+═══════════════════════════════════════ -->
+<div id="board" class="screen">
+  <div class="hud">
+    <div class="hud-logo">90S⚡REWIND</div>
+    <div class="hud-stats">
+      <div class="stat"><div class="stat-val score-val" id="s-score">0</div><div class="stat-lbl">Score</div></div>
+      <div class="stat"><div class="stat-val lives-val" id="s-lives">❤️❤️❤️</div><div class="stat-lbl">Lives</div></div>
+      <div class="stat"><div class="stat-val combo-val" id="s-combo">×1</div><div class="stat-lbl">Combo</div></div>
+    </div>
+  </div>
+
+  <div class="wedge-tray">
+    <span class="wedge-tray-label">WEDGES:</span>
+    <div class="wedge-slot ws-music"   id="wt-music">🎵</div>
+    <div class="wedge-slot ws-cinema"  id="wt-cinema">🎬</div>
+    <div class="wedge-slot ws-cartoon" id="wt-cartoon">📺</div>
+    <div class="wedge-slot ws-world"   id="wt-world">🌍</div>
+    <div class="wedge-slot ws-wild"    id="wt-wild">⚡</div>
+  </div>
+
+  <!-- Board + flanking cartoon characters -->
+  <div style="display:flex;align-items:center;justify-content:center;width:100%;max-width:680px;gap:4px;">
+
+    <!-- LEFT: cartoon robot -->
+    <div style="flex-shrink:0;width:clamp(44px,8vw,72px);">
+      <svg viewBox="0 0 80 170" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;overflow:visible">
+        <line x1="40" y1="4" x2="40" y2="-8" stroke="#3CC8FF" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="40" cy="-11" r="5" fill="#FF3CAC" stroke="#7a0040" stroke-width="2"/>
+        <rect x="14" y="4"  width="52" height="46" rx="12" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+        <rect x="20" y="10" width="40" height="28" rx="7"  fill="#1a0a2e" stroke="#0a5a7a" stroke-width="2"/>
+        <rect x="24" y="16" width="12" height="8" rx="3" fill="#FFE066"/>
+        <rect x="44" y="16" width="12" height="8" rx="3" fill="#FFE066"/>
+        <circle cx="30" cy="20" r="3" fill="#1a0a2e"/>
+        <circle cx="50" cy="20" r="3" fill="#1a0a2e"/>
+        <line x1="25" y1="30" x2="55" y2="30" stroke="#3CC8FF" stroke-width="2" stroke-linecap="round"/>
+        <line x1="28" y1="34" x2="52" y2="34" stroke="#3CC8FF" stroke-width="2" stroke-linecap="round"/>
+        <rect x="10" y="52" width="60" height="58" rx="12" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+        <rect x="22" y="62" width="36" height="22" rx="6" fill="#1a0a2e" stroke="#0a5a7a" stroke-width="2"/>
+        <circle cx="30" cy="73" r="5" fill="#FF3CAC"/>
+        <circle cx="40" cy="73" r="5" fill="#FFE066"/>
+        <circle cx="50" cy="73" r="5" fill="#3CFFA0"/>
+        <rect x="-2" y="56" width="14" height="36" rx="7" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+        <rect x="68" y="56" width="14" height="36" rx="7" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+        <circle cx="5"  cy="96" r="8" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+        <circle cx="75" cy="96" r="8" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+        <rect x="16" y="112" width="20" height="32" rx="8" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+        <rect x="44" y="112" width="20" height="32" rx="8" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+        <ellipse cx="26" cy="148" rx="15" ry="8" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+        <ellipse cx="54" cy="148" rx="15" ry="8" fill="#3CC8FF" stroke="#0a5a7a" stroke-width="3"/>
+        <animateTransform attributeName="transform" type="translate" additive="sum" values="0,0;0,-6;0,0" dur="2s" repeatCount="indefinite"/>
+      </svg>
+    </div>
+
+    <div class="board-wrap" style="flex:1;max-width:460px;">
+      <svg id="board-svg" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" overflow="visible"></svg>
+      <div class="token-wrap"><div class="token" id="token"><div class="token-inner">🎮</div></div></div>
+    </div>
+
+    <!-- RIGHT: cartoon cat with headphones -->
+    <div style="flex-shrink:0;width:clamp(44px,8vw,72px);">
+      <svg viewBox="0 0 80 170" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;overflow:visible">
+        <path d="M16,28 L8,2  L34,20 Z" fill="#FF3CAC" stroke="#7a0040" stroke-width="3"/>
+        <path d="M64,28 L72,2 L46,20 Z" fill="#FF3CAC" stroke="#7a0040" stroke-width="3"/>
+        <path d="M18,25 L13,10 L30,22 Z" fill="#FFB0D0"/>
+        <path d="M62,25 L67,10 L50,22 Z" fill="#FFB0D0"/>
+        <ellipse cx="40" cy="48" rx="34" ry="32" fill="#FF3CAC" stroke="#7a0040" stroke-width="3"/>
+        <path d="M10,48 Q10,14 40,14 Q70,14 70,48" stroke="#1a0a2e" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <rect x="4"  y="42" width="14" height="18" rx="6" fill="#1a0a2e" stroke="#333" stroke-width="2"/>
+        <rect x="62" y="42" width="14" height="18" rx="6" fill="#1a0a2e" stroke="#333" stroke-width="2"/>
+        <ellipse cx="30" cy="44" rx="9" ry="10" fill="white"/>
+        <ellipse cx="50" cy="44" rx="9" ry="10" fill="white"/>
+        <circle  cx="31" cy="46" r="5" fill="#1a0a2e"/>
+        <circle  cx="51" cy="46" r="5" fill="#1a0a2e"/>
+        <circle  cx="33" cy="44" r="2" fill="white"/>
+        <circle  cx="53" cy="44" r="2" fill="white"/>
+        <ellipse cx="40" cy="56" rx="5" ry="3" fill="#c00060"/>
+        <line x1="10" y1="54" x2="32" y2="57" stroke="#7a0040" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="10" y1="60" x2="32" y2="60" stroke="#7a0040" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="70" y1="54" x2="48" y2="57" stroke="#7a0040" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="70" y1="60" x2="48" y2="60" stroke="#7a0040" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M32,66 Q40,74 48,66" stroke="#7a0040" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="40" cy="110" rx="28" ry="36" fill="#FF3CAC" stroke="#7a0040" stroke-width="3"/>
+        <ellipse cx="40" cy="108" rx="16" ry="22" fill="#FFB0D0"/>
+        <ellipse cx="14" cy="122" rx="12" ry="9" fill="#FF3CAC" stroke="#7a0040" stroke-width="2.5"/>
+        <ellipse cx="66" cy="122" rx="12" ry="9" fill="#FF3CAC" stroke="#7a0040" stroke-width="2.5"/>
+        <ellipse cx="28" cy="148" rx="14" ry="9" fill="#FF3CAC" stroke="#7a0040" stroke-width="2.5"/>
+        <ellipse cx="52" cy="148" rx="14" ry="9" fill="#FF3CAC" stroke="#7a0040" stroke-width="2.5"/>
+        <path d="M68,120 Q90,105 85,85 Q82,70 72,75" stroke="#FF3CAC" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <text x="56" y="18" font-size="14" fill="#FFE066" stroke="#8a6000" stroke-width="1" paint-order="stroke fill">♪
+          <animateTransform attributeName="transform" type="translate" additive="sum" values="0,0;8,-18" dur="1.8s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="1;0" dur="1.8s" repeatCount="indefinite"/>
+        </text>
+        <animateTransform attributeName="transform" type="translate" additive="sum" values="0,0;0,-7;0,0" dur="2.4s" repeatCount="indefinite"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="roll-area" style="max-width:480px;width:100%;">
+    <div id="dice-display">🎲</div>
+    <div class="roll-result" id="roll-result">Roll the dice to begin your journey!</div>
+    <button class="roll-btn" id="roll-btn" onclick="rollDice()">🎲 ROLL THE DICE</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     END SCREEN
+═══════════════════════════════════════ -->
+<div id="end" class="screen">
+  <div class="end-trophy" id="end-trophy">🏆</div>
+  <div class="end-title" id="end-title">GAME OVER</div>
+  <div><span class="end-rating" id="end-rating"></span></div>
+  <div class="end-score" id="end-score">0</div>
+  <div class="end-score-lbl">FINAL SCORE</div>
+  <div class="end-wedges">
+    <div class="ew ew-music"   id="ew-music">🎵</div>
+    <div class="ew ew-cinema"  id="ew-cinema">🎬</div>
+    <div class="ew ew-cartoon" id="ew-cartoon">📺</div>
+    <div class="ew ew-world"   id="ew-world">🌍</div>
+    <div class="ew ew-wild"    id="ew-wild">⚡</div>
+  </div>
+  <div class="end-breakdown" id="end-breakdown"></div>
+  <div class="end-btns">
+    <button class="ebtn ebtn-primary"   onclick="startGame()">▶ PLAY AGAIN</button>
+    <button class="ebtn ebtn-secondary" onclick="showScreen('intro')">🏠 Menu</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     QUESTION MODAL
+═══════════════════════════════════════ -->
+<div class="modal-overlay" id="q-modal">
+  <div class="q-modal">
+    <span class="q-cat-tag" id="q-cat-tag"></span>
+    <span class="q-points-tag" id="q-pts-tag"></span>
+    <div class="q-timer">
+      <div class="q-timer-bar"><div class="q-timer-fill" id="q-timer-fill"></div></div>
+      <div class="q-timer-num" id="q-timer-num">30</div>
+    </div>
+    <div class="q-diff" id="q-diff"></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-hint" id="q-hint" style="display:none"></div>
+    <div class="q-opts" id="q-opts"></div>
+    <div class="q-feedback" id="q-feedback"></div>
+    <button class="q-next-btn" id="q-next-btn" onclick="closeQuestion()">CONTINUE →</button>
+  </div>
+</div>
+
+<!-- SPECIAL MODAL -->
+<div class="modal-overlay" id="special-modal">
+  <div class="special-modal">
+    <span class="special-icon" id="sp-icon"></span>
+    <div class="special-title" id="sp-title"></div>
+    <div class="special-desc"  id="sp-desc"></div>
+    <button class="special-ok" onclick="closeSpecial()">OK, LET'S GO!</button>
+  </div>
+</div>
+
+<!-- Combo toast -->
+<div id="combo-toast"></div>
+
+<script>
+// ═══════════════════════════════════
+//  DATA
+// ═══════════════════════════════════
+const CATEGORIES = ['music','cinema','cartoon','world','wild'];
+const CAT_EMOJI  = {music:'🎵',cinema:'🎬',cartoon:'📺',world:'🌍',wild:'⚡',bonus:'🌟'};
+
+const QUESTIONS = {
+  music:[
+    {q:"Which band released 'Smells Like Teen Spirit' in 1991, launching the grunge era?",opts:["Soundgarden","Pearl Jam","Nirvana","Alice in Chains"],ans:2,hint:"Teen spirit... it's in the title artist's name.",expl:"Nirvana's 'Smells Like Teen Spirit' (1991) became the anthem of Generation X and defined grunge worldwide.",diff:1,pts:100},
+    {q:"'Wannabe' (1996) was the debut single of which British girl group?",opts:["All Saints","Destiny's Child","Spice Girls","TLC"],ans:2,hint:"Spice up your life!",expl:"The Spice Girls burst onto the scene in 1996 with 'Wannabe', which hit #1 in 37 countries.",diff:1,pts:100},
+    {q:"Which rapper released 'The Marshall Mathers LP' in 2000?",opts:["Jay-Z","Eminem","DMX","50 Cent"],ans:1,hint:"His real name is Marshall Mathers.",expl:"Eminem's 'The Marshall Mathers LP' broke sales records and is one of the fastest-selling rap albums ever.",diff:1,pts:100},
+    {q:"'Baby One More Time' (1998) was the debut single of which teen pop star?",opts:["Christina Aguilera","Britney Spears","Jessica Simpson","Mandy Moore"],ans:1,hint:"She hit you one more time.",expl:"Britney Spears released '...Baby One More Time' at age 16 — one of the best-selling singles ever.",diff:1,pts:100},
+    {q:"Who sang 'I Will Always Love You' for the 1992 film The Bodyguard?",opts:["Mariah Carey","Celine Dion","Whitney Houston","Toni Braxton"],ans:2,hint:"Originally written by Dolly Parton.",expl:"Whitney Houston's cover became one of the best-selling singles of all time, staying at #1 for 14 weeks.",diff:1,pts:100},
+    {q:"Which 90s boy band included members AJ, Howie, Nick, Kevin and Brian?",opts:["NSYNC","New Kids on the Block","Backstreet Boys","98 Degrees"],ans:2,hint:"Tell me why... they're everybody's rock.",expl:"The Backstreet Boys formed in Orlando in 1993 and became one of the best-selling music acts of all time.",diff:1,pts:100},
+    {q:"'Gangsta's Paradise' (1995) by Coolio was featured on which movie soundtrack?",opts:["Boyz n the Hood","Dangerous Minds","Friday","Set It Off"],ans:1,hint:"Michelle Pfeiffer taught in a tough school.",expl:"Coolio's hit was the theme for 'Dangerous Minds' (1995), starring Michelle Pfeiffer.",diff:2,pts:150},
+    {q:"Which Canadian singer released 'My Heart Will Go On' for Titanic in 1997?",opts:["Alanis Morissette","Shania Twain","Céline Dion","Sarah McLachlan"],ans:2,hint:"She's from Quebec, Canada.",expl:"Céline Dion's 'My Heart Will Go On' won the Academy Award for Best Original Song.",diff:1,pts:100},
+    {q:"'Ironic' (1996) is a famous song by which Canadian singer-songwriter?",opts:["Sarah McLachlan","Shania Twain","Alanis Morissette","Jewel"],ans:2,hint:"10,000 spoons when all you need is a knife.",expl:"Alanis Morissette's 'Ironic' from 'Jagged Little Pill' is one of the best-selling albums of the 90s.",diff:2,pts:150},
+    {q:"Which Oasis album featured 'Wonderwall' and 'Champagne Supernova'?",opts:["Definitely Maybe","Be Here Now","(What's the Story) Morning Glory?","The Masterplan"],ans:2,hint:"What's the story...?",expl:"'(What's the Story) Morning Glory?' (1995) became the second best-selling album in UK history.",diff:2,pts:150},
+    {q:"Kurt Cobain was the lead singer of Nirvana. In what year did he die?",opts:["1993","1994","1995","1996"],ans:1,hint:"The year of Woodstock '94.",expl:"Kurt Cobain died on April 5, 1994 at age 27, in Seattle, Washington.",diff:2,pts:150},
+    {q:"Which US rapper was killed in a drive-by shooting in Las Vegas in September 1996?",opts:["Biggie Smalls","Eazy-E","Tupac Shakur","Big L"],ans:2,hint:"He was only 25 years old.",expl:"Tupac Shakur died on September 13, 1996, six days after being shot leaving a Mike Tyson fight.",diff:2,pts:150},
+    {q:"What was the name of Tupac Shakur's landmark double album released in 1996?",opts:["Me Against the World","All Eyez on Me","Thug Life","Strictly 4 My N.I.G.G.A.Z."],ans:1,hint:"All eyes were on it.",expl:"'All Eyez on Me' (1996) was one of the first double-disc rap albums.",diff:2,pts:150},
+    {q:"Which 90s band had hits like 'Black Hole Sun' and 'Spoonman'?",opts:["Stone Temple Pilots","Soundgarden","Bush","Collective Soul"],ans:1,hint:"The band's name is a garden in Seattle.",expl:"Soundgarden, led by Chris Cornell, were a cornerstone of the Seattle grunge scene.",diff:2,pts:150},
+    {q:"Which 90s hip-hop duo released 'The Chronic' (1992) defining West Coast rap?",opts:["Snoop Dogg & Warren G","Dr. Dre & Ice Cube","Dr. Dre & Snoop Dogg","Ice Cube & MC Ren"],ans:2,hint:"The album's producer went by 'Dr.'",expl:"Dr. Dre's 'The Chronic' featured a young Snoop Dogg and defined G-funk.",diff:3,pts:200},
+  ],
+  cinema:[
+    {q:"In 'The Lion King' (1994), what is the name of Simba's villainous uncle?",opts:["Mufasa","Scar","Banzai","Ed"],ans:1,hint:"His name suits a scarred villain.",expl:"Scar, voiced by Jeremy Irons, killed his brother Mufasa and usurped the Pride Lands.",diff:1,pts:100},
+    {q:"Which 1993 Spielberg film features genetically engineered dinosaurs escaping on an island?",opts:["The Lost World","Congo","Jurassic Park","Anaconda"],ans:2,hint:"Life, uh... finds a way.",expl:"Jurassic Park (1993) revolutionized CGI and became one of the highest-grossing films ever at the time.",diff:1,pts:100},
+    {q:"'Houston, we have a problem.' This famous line is from which 1995 film?",opts:["The Right Stuff","Apollo 13","Armageddon","Gravity"],ans:1,hint:"Starring Tom Hanks as astronaut Jim Lovell.",expl:"'Apollo 13' (1995) dramatized the real 1970 NASA mission where an oxygen tank explosion nearly killed the crew.",diff:1,pts:100},
+    {q:"Which actor played Forrest Gump in the 1994 film of the same name?",opts:["John Travolta","Tom Hanks","Kevin Costner","Jeff Bridges"],ans:1,hint:"'Life is like a box of chocolates...'",expl:"Tom Hanks won his second consecutive Academy Award for Best Actor for this role.",diff:1,pts:100},
+    {q:"Which 1999 sci-fi film starred Keanu Reeves and introduced 'bullet time'?",opts:["eXistenZ","Dark City","The Matrix","Strange Days"],ans:2,hint:"There is no spoon.",expl:"'The Matrix' (1999) revolutionized visual effects with its iconic slow-motion technique.",diff:1,pts:100},
+    {q:"Who directed 'Schindler's List' (1993), winning his first Academy Award?",opts:["Martin Scorsese","Francis Ford Coppola","Steven Spielberg","Oliver Stone"],ans:2,hint:"He also made Jurassic Park the same year.",expl:"Steven Spielberg won Best Director for 'Schindler's List', which also won Best Picture.",diff:1,pts:100},
+    {q:"Which 1997 film became the highest-grossing film of all time until Avatar?",opts:["Independence Day","Titanic","The Lost World","Men in Black"],ans:1,hint:"Jack, I'm flying!",expl:"James Cameron's 'Titanic' (1997) earned $2.19 billion worldwide.",diff:1,pts:100},
+    {q:"In 'Home Alone' (1990), what is the name of the main character?",opts:["Charlie McCallister","Pete McCallister","Harry Lime","Kevin McCallister"],ans:3,hint:"He booby-trapped his whole house.",expl:"Kevin McCallister, played by Macaulay Culkin, became one of cinema's most iconic child heroes.",diff:1,pts:100},
+    {q:"'You can't handle the truth!' is a line from which 1992 film?",opts:["The Firm","A Few Good Men","Crimson Tide","Philadelphia"],ans:1,hint:"Jack Nicholson delivers it memorably.",expl:"Jack Nicholson as Colonel Jessup delivers this iconic line in 'A Few Good Men' (1992).",diff:2,pts:150},
+    {q:"In 'Pulp Fiction' (1994), what was supposedly in the briefcase?",opts:["Diamonds","Gold bars","Unknown – never shown","Drugs"],ans:2,hint:"Tarantino never explicitly reveals it.",expl:"The glowing briefcase in Pulp Fiction is a classic MacGuffin — Tarantino never reveals its contents.",diff:2,pts:150},
+    {q:"In 'The Sixth Sense' (1999), what does Cole Sear whisper to Dr. Crowe?",opts:['"I see ghosts everywhere"','"They walk among us"','"I see dead people"','"Dead men tell no tales"'],ans:2,hint:"Just three words.",expl:"'I see dead people' became one of cinema's most iconic lines. The film's twist shocked audiences.",diff:1,pts:100},
+    {q:"Which 1991 film won all five major Academy Awards (Picture, Director, Actor, Actress, Screenplay)?",opts:["JFK","The Silence of the Lambs","Basic Instinct","Cape Fear"],ans:1,hint:"It puts the lotion on its skin...",expl:"'The Silence of the Lambs' swept the 'Big Five' Oscars — an extremely rare achievement.",diff:2,pts:150},
+    {q:"'Clueless' (1995) is loosely based on which classic Jane Austen novel?",opts:["Pride and Prejudice","Sense and Sensibility","Emma","Persuasion"],ans:2,hint:"Cher Horowitz matches everyone — like the novel's heroine.",expl:"'Clueless' (1995) is a modern retelling of Austen's 'Emma', transplanted to Beverly Hills.",diff:3,pts:200},
+    {q:"Which actress played Clarice Starling in 'The Silence of the Lambs' (1991)?",opts:["Meryl Streep","Sigourney Weaver","Jodie Foster","Demi Moore"],ans:2,hint:"She won the Best Actress Oscar for this role.",expl:"Jodie Foster won Best Actress for her portrayal of FBI trainee Clarice Starling.",diff:2,pts:150},
+    {q:"In which 1994 Luc Besson film does a 12-year-old girl train as a hitwoman?",opts:["Point of No Return","La Femme Nikita","Léon: The Professional","Assassins"],ans:2,hint:"The young actress went on to star in 'Natalie Portman' fame.",expl:"'Léon: The Professional' starred Natalie Portman in her film debut alongside Jean Reno.",diff:2,pts:150},
+  ],
+  cartoon:[
+    {q:"In 'The Simpsons', what is Homer Simpson's middle name?",opts:["James","Jay","Julius","Jeremiah"],ans:1,hint:"His initials are H.J.S.",expl:"Homer Jay Simpson — his middle name is Jay, revealed in various episodes.",diff:2,pts:150},
+    {q:"Which 90s Nickelodeon cartoon featured a dog named Ren and a cat named Stimpy?",opts:["CatDog","Rugrats","The Ren & Stimpy Show","Rocko's Modern Life"],ans:2,hint:"Their names are literally in the title.",expl:"'The Ren & Stimpy Show' (1991) was groundbreaking for its adult humor aimed at kids.",diff:1,pts:100},
+    {q:"In 'DuckTales', what are the names of Scrooge McDuck's three grandnephews?",opts:["Huey, Dewey and Louie","Chip, Dale and Gadget","Tick, Tack and Tock","Larry, Curly and Moe"],ans:0,hint:"They each wore a different colored cap.",expl:"Huey, Dewey, and Louie (red, blue, green) were the nephews of Donald Duck, raised by Uncle Scrooge.",diff:2,pts:150},
+    {q:"What is the name of the evil organization in 'Inspector Gadget'?",opts:["SPECTRE","M.A.D.","COBRA","S.H.I.E.L.D."],ans:1,hint:"Dr. Claw ran it. Go-go-Gadget answer!",expl:"M.A.D. (Mean And Dirty) was the villainous organization led by the mysterious Dr. Claw.",diff:2,pts:150},
+    {q:"In 'Rugrats', what is the name of Angelica's spoiled doll?",opts:["Fluffy","Susie","Cynthia","Princess"],ans:2,hint:"A bit like a Barbie doll.",expl:"Cynthia was Angelica's beloved doll, often used as a prop in her scheming against the babies.",diff:2,pts:150},
+    {q:"Which cartoon duo were teens solving mysteries with their Great Dane?",opts:["Shaggy & Scooby","Tom & Jerry","Yogi & Boo-Boo","Fred & Barney"],ans:0,hint:"Would you do it for a Scooby Snack?",expl:"Shaggy and Scooby-Doo were the cowardly but lovable core of the Mystery Inc. gang.",diff:1,pts:100},
+    {q:"In 'Pinky and the Brain', what do Brain and Pinky try to do every night?",opts:["Escape from the lab","Take over the world","Find cheese","Sleep quietly"],ans:1,hint:"Same thing they do every night, Pinky...",expl:"'Pinky, are you pondering what I'm pondering?' Brain's plan was always world domination.",diff:1,pts:100},
+    {q:"'Dexter's Laboratory' featured Dexter and his sister. What was her name?",opts:["Dextra","Dee Dee","Blossom","Bubbles"],ans:1,hint:"She loved to dance and destroy Dexter's lab.",expl:"Dee Dee was Dexter's cheerful sister who constantly sneaked into and ruined his secret laboratory.",diff:1,pts:100},
+    {q:"Which animated series featured Stan, Kyle, Kenny, and Cartman?",opts:["Beavis and Butt-Head","King of the Hill","South Park","Family Guy"],ans:2,hint:"They killed Kenny!",expl:"'South Park' debuted in 1997 on Comedy Central, infamous for its dark, satirical humor.",diff:1,pts:100},
+    {q:"What is the name of Goofy's son in the 1995 film 'A Goofy Movie'?",opts:["Goofy Jr.","Dippy","Max","PJ"],ans:2,hint:"A teenager embarrassed by his dad.",expl:"Max Goof was the protagonist of 'A Goofy Movie' (1995) and its sequel.",diff:2,pts:150},
+    {q:"In which animated Disney film does a girl named Mulan disguise herself as a man?",opts:["Pocahontas","Mulan","The Little Mermaid","Aladdin"],ans:1,hint:"Inspired by a Chinese legend.",expl:"'Mulan' (1998) was one of Disney's most progressive films, celebrating a girl who takes her father's place in battle.",diff:1,pts:100},
+    {q:"Which 90s Cartoon Network show featured the Powerpuff Girls villain named 'Him'?",opts:["Johnny Bravo","The Powerpuff Girls","Courage the Cowardly Dog","Cow and Chicken"],ans:1,hint:"Sugar, spice, and everything nice...",expl:"'The Powerpuff Girls' featured Blossom, Bubbles, and Buttercup fighting the androgynous villain Him.",diff:2,pts:150},
+    {q:"'Animaniacs' featured Yakko, Wakko, and who as their third sibling?",opts:["Mindy","Hello Nurse","Dot","Slappy"],ans:2,hint:"She was the girl Warner.",expl:"Dot Warner was the youngest and only female Warner sibling, known for her cute but feisty personality.",diff:2,pts:150},
+    {q:"Which 90s cartoon featured four ninja turtles named after Renaissance artists?",opts:["Biker Mice from Mars","Street Sharks","Teenage Mutant Ninja Turtles","Mighty Morphin Power Rangers"],ans:2,hint:"Leonardo, Donatello, Raphael, Michelangelo.",expl:"TMNT exploded in popularity and continued strongly in the 90s as a TV series and film franchise.",diff:1,pts:100},
+    {q:"In which Disney film does Simba's father appear as a vision in the clouds?",opts:["The Jungle Book","Bambi","The Lion King","Tarzan"],ans:2,hint:"Mufasa speaks to Simba from the sky.",expl:"In 'The Lion King' (1994), the ghost of Mufasa appears to Simba urging him to remember who he is.",diff:1,pts:100},
+  ],
+  world:[
+    {q:"Who became the first democratically elected Black president of South Africa in 1994?",opts:["Desmond Tutu","Oliver Tambo","Nelson Mandela","Steve Biko"],ans:2,hint:"He spent 27 years in prison first.",expl:"Nelson Mandela became South Africa's first Black president on May 10, 1994, ending the apartheid era.",diff:1,pts:100},
+    {q:"Which Scottish sheep became the first mammal cloned from an adult cell in 1996?",opts:["Bessie","Dolly","Molly","Daisy"],ans:1,hint:"Named after a famous country singer.",expl:"Dolly the sheep was cloned at the Roslin Institute and named after Dolly Parton.",diff:1,pts:100},
+    {q:"In what year was the World Wide Web made available to the public?",opts:["1989","1991","1993","1995"],ans:1,hint:"Tim Berners-Lee invented it a couple years before.",expl:"Tim Berners-Lee invented the WWW in 1989 and made it publicly available in 1991.",diff:2,pts:150},
+    {q:"Which country hosted the 1992 Summer Olympic Games?",opts:["USA","Australia","Spain","France"],ans:2,hint:"The city of Gaudí and Picasso hosted it.",expl:"The 1992 Summer Olympics were held in Barcelona, Spain.",diff:2,pts:150},
+    {q:"O.J. Simpson was acquitted of murder in 1995. Which sport made him famous?",opts:["Baseball","Basketball","American Football","Tennis"],ans:2,hint:"He ran with the ball for the Buffalo Bills.",expl:"O.J. Simpson was a celebrated NFL running back before his sensational 1995 murder trial.",diff:1,pts:100},
+    {q:"Which US president was impeached by the House of Representatives in December 1998?",opts:["George H.W. Bush","Bill Clinton","George W. Bush","Ronald Reagan"],ans:1,hint:"He denied the Monica Lewinsky affair.",expl:"Bill Clinton was impeached for perjury and obstruction of justice but acquitted by the Senate in 1999.",diff:1,pts:100},
+    {q:"In 1997, which city was handed over from the UK to China after 99 years of British rule?",opts:["Macau","Shanghai","Hong Kong","Beijing"],ans:2,hint:"A major financial hub with a famous skyline.",expl:"Hong Kong was transferred from British to Chinese sovereignty on July 1, 1997.",diff:1,pts:100},
+    {q:"Which country dissolved violently in the early 90s, leading to wars in Bosnia and Croatia?",opts:["Czechoslovakia","Soviet Union","Yugoslavia","East Germany"],ans:2,hint:"Wars in Bosnia, Croatia, and Slovenia followed.",expl:"Yugoslavia dissolved in the 1990s, leading to wars in Slovenia, Croatia, Bosnia, and Kosovo.",diff:2,pts:150},
+    {q:"Who founded Amazon.com in 1994, starting it as an online bookstore?",opts:["Larry Page","Bill Gates","Jeff Bezos","Steve Jobs"],ans:2,hint:"He went on to become the world's richest person.",expl:"Jeff Bezos founded Amazon on July 5, 1994, initially selling books from his garage in Bellevue, WA.",diff:1,pts:100},
+    {q:"In 1999, how many EU member states introduced the Euro as their official currency?",opts:["6","11","15","17"],ans:1,hint:"It was a historic monetary union for Europe.",expl:"On January 1, 1999, 11 EU countries introduced the Euro as a common currency.",diff:2,pts:150},
+    {q:"Which Nintendo franchise, launched in Japan in 1996, became a global phenomenon?",opts:["Sonic the Hedgehog","Pokémon","The Legend of Zelda","Donkey Kong"],ans:1,hint:"Gotta catch 'em all!",expl:"Pokémon, launched in Japan in 1996, became one of the highest-grossing media franchises ever.",diff:1,pts:100},
+    {q:"What devastating genocide occurred in Rwanda in 1994, killing ~800,000 people?",opts:["Hutu militia killed Tutsis","Civil War of Kigali","The Great Lakes Massacre","The Rwandan Purge"],ans:0,hint:"Tutsi civilians were targeted by Hutu extremists.",expl:"The Rwandan genocide took place over ~100 days in 1994, when Hutu extremists killed ~800,000 Tutsi.",diff:2,pts:150},
+    {q:"The Hubble Space Telescope was launched in 1990 but had what major flaw?",opts:["Its camera failed","Its mirror was the wrong shape","It lost power","Its orbit was too low"],ans:1,hint:"A tiny grinding error caused blurry images.",expl:"Hubble's primary mirror had a spherical aberration — ground too flat by 2.2 micrometers. Fixed in 1993.",diff:3,pts:200},
+    {q:"Which grey, brick-like Nintendo device with Tetris was the dominant handheld of the 90s?",opts:["Game Gear","Atari Lynx","Game Boy","TurboExpress"],ans:2,hint:"It was grey and came with Tetris.",expl:"The Nintendo Game Boy dominated portable gaming throughout the 90s, selling over 118 million units.",diff:1,pts:100},
+    {q:"Which 1990s conflict saw NATO bomb Serbia to protect Kosovo Albanians?",opts:["Bosnian War","Croatian War","Kosovo War","Gulf War"],ans:2,hint:"It happened at the very end of the decade, in 1999.",expl:"The Kosovo War (1998–99) ended with NATO airstrikes against Yugoslavia to stop ethnic cleansing.",diff:3,pts:200},
+  ],
+  wild:[
+    {q:"Which 90s TV show featured Rachel, Monica, Phoebe, Ross, Chandler and Joey in New York?",opts:["Seinfeld","ER","Friends","Mad About You"],ans:2,hint:"They were there for you.",expl:"'Friends' (1994–2004) took place partly at Central Perk café, becoming one of the most-watched sitcoms ever.",diff:1,pts:150},
+    {q:"What was the name of the Japanese virtual pet toy that was a massive craze in the late 90s?",opts:["Furby","Digimon","Tamagotchi","Giga Pet"],ans:2,hint:"A digital egg you had to keep alive.",expl:"The Tamagotchi was invented by Bandai in Japan in 1996 and sold 82 million units worldwide.",diff:1,pts:150},
+    {q:"In which 90s video game do you control a blue hedgehog fighting an evil scientist?",opts:["Crash Bandicoot","Sonic the Hedgehog","Spyro the Dragon","Jazz Jackrabbit"],ans:1,hint:"Gotta go fast.",expl:"Sonic the Hedgehog was Sega's mascot and rival to Nintendo's Mario, debuting in 1991.",diff:1,pts:150},
+    {q:"Which 90s toy craze involved collecting small cardboard discs and flipping them with a slammer?",opts:["Beyblades","Pogs","Magic cards","Yo-yos"],ans:1,hint:"You stacked them and slammed with a 'slammer'.",expl:"Pogs (also called Milk Caps) became a playground craze in the early 90s, originally from Hawaii.",diff:2,pts:200},
+    {q:"Which 90s dance craze involves sliding feet and pointing arms, made by a Spanish duo?",opts:["The Running Man","The Macarena","The Electric Slide","The Cabbage Patch"],ans:1,hint:"A Spanish duo made it worldwide famous.",expl:"'Macarena' by Los del Río (1994) and its dance became a global phenomenon by 1996.",diff:1,pts:150},
+    {q:"What brand of sneakers with air bubbles in the sole was the must-have shoe of the 90s?",opts:["Reebok Pump","Adidas Superstars","Nike Air Max","Fila Disruptors"],ans:2,hint:"Just Do It.",expl:"Nike Air Max sneakers, particularly the Air Max 95 and 97, defined 90s streetwear culture.",diff:1,pts:150},
+    {q:"Which massively popular 90s board game involves escaping a magical jungle stampede?",opts:["Guess Who?","Connect Four","Jumanji","Battleship"],ans:2,hint:"Also made into a 1995 Robin Williams film.",expl:"Jumanji the board game and the Robin Williams film were both iconic 90s cultural touchstones.",diff:1,pts:150},
+    {q:"Which 90s TV show featured a bald captain leading Star Trek's USS Enterprise-D?",opts:["Deep Space Nine","Voyager","The Next Generation","Enterprise"],ans:2,hint:"Make it so, Number One.",expl:"'Star Trek: The Next Generation' (1987–94) starred Patrick Stewart as Captain Jean-Luc Picard.",diff:2,pts:200},
+  ]
+};
+
+// ═══════════════════════════════════
+//  BOARD
+// ═══════════════════════════════════
+const NUM_CELLS = 30;
+const CELL_TYPES = [];
+(function(){
+  const base=['music','cinema','cartoon','world','wild','music','cinema','cartoon','world',
+    'bonus','music','cinema','cartoon','world','wild','cinema','music','cartoon','world',
+    'wild','music','bonus','cinema','cartoon','world','wild','music','cinema','cartoon','world'];
+  for(let i=0;i<NUM_CELLS;i++) CELL_TYPES.push(base[i]);
+})();
+
+// ═══════════════════════════════════
+//  STATE
+// ═══════════════════════════════════
+let state={};
+let difficulty='easy';
+let timerInterval=null;
+let currentQ=null;
+let currentCategory=null;
+
+const DIFF_SECONDS={easy:30,medium:20,hard:12};
+const DIFF_MULT={easy:1,medium:1.5,hard:2};
+
+function setDiff(d){
+  difficulty=d;
+  ['easy','medium','hard'].forEach(x=>document.getElementById('d-'+x).classList.remove('sel'));
+  document.getElementById('d-'+d).classList.add('sel');
+}
+
+function startGame(){
+  state={position:0,score:0,lives:3,combo:1,
+    wedges:{music:false,cinema:false,cartoon:false,world:false,wild:false},
+    questionsAsked:{music:0,cinema:0,cartoon:0,world:0,wild:0},
+    turn:0,waiting:false,correctTotal:0,wrongTotal:0};
+  buildBoard();
+  updateHUD(); updateWedgeTray();
+  showScreen('board');
+  placeToken(0,false);
+  document.getElementById('roll-btn').disabled=false;
+  document.getElementById('roll-result').textContent='Roll the dice to begin your journey!';
+  document.getElementById('dice-display').textContent='🎲';
+}
+
+// ═══════════════════════════════════
+//  BUILD SVG BOARD (cartoon style)
+// ═══════════════════════════════════
+function buildBoard(){
+  const svg=document.getElementById('board-svg');
+  svg.innerHTML='';
+  const ns='http://www.w3.org/2000/svg';
+  const cx=250,cy=250,R=224,r=188,cellR=21;
+
+  // Defs
+  const defs=document.createElementNS(ns,'defs');
+  defs.innerHTML=`
+    <filter id="cellGlow"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="boardShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="6" dy="8" stdDeviation="8" flood-color="rgba(0,0,0,0.6)"/>
+    </filter>
+    <radialGradient id="boardBg" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#2a1555"/>
+      <stop offset="100%" stop-color="#180a38"/>
+    </radialGradient>
+    <radialGradient id="centerGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#3a1a60"/>
+      <stop offset="100%" stop-color="#1a0a38"/>
+    </radialGradient>
+  `;
+  svg.appendChild(defs);
+
+  // Outer board circle — cartoon thick border
+  // Shadow
+  const shadow=document.createElementNS(ns,'circle');
+  shadow.setAttribute('cx',cx+6); shadow.setAttribute('cy',cy+8);
+  shadow.setAttribute('r',R+18); shadow.setAttribute('fill','rgba(0,0,0,0.5)');
+  svg.appendChild(shadow);
+
+  // Board background
+  const board=document.createElementNS(ns,'circle');
+  board.setAttribute('cx',cx); board.setAttribute('cy',cy);
+  board.setAttribute('r',R+16); board.setAttribute('fill','url(#boardBg)');
+  board.setAttribute('stroke','#4a2090'); board.setAttribute('stroke-width','6');
+  svg.appendChild(board);
+
+  // Board inner ring
+  const ring=document.createElementNS(ns,'circle');
+  ring.setAttribute('cx',cx); ring.setAttribute('cy',cy);
+  ring.setAttribute('r',(R+r)/2);
+  ring.setAttribute('fill','none'); ring.setAttribute('stroke','rgba(255,255,255,0.05)');
+  ring.setAttribute('stroke-width',R-r+10);
+  svg.appendChild(ring);
+
+  // Cartoon decorative dots around outer edge
+  for(let i=0;i<60;i++){
+    const a=(2*Math.PI*i/60)-Math.PI/2;
+    const dotR=R+8;
+    const px=cx+dotR*Math.cos(a), py=cy+dotR*Math.sin(a);
+    const dot=document.createElementNS(ns,'circle');
+    dot.setAttribute('cx',px); dot.setAttribute('cy',py);
+    dot.setAttribute('r',i%3===0?3:1.5);
+    dot.setAttribute('fill',i%3===0?'rgba(255,255,255,0.25)':'rgba(255,255,255,0.12)');
+    svg.appendChild(dot);
+  }
+
+  // ---- CELLS ----
+  const CAT_COL={music:'#FF3CAC',cinema:'#F9C23C',cartoon:'#3CFFA0',world:'#3CC8FF',wild:'#C77DFF',bonus:'#FF8C3C'};
+  const CAT_DARK={music:'#7a0040',cinema:'#8a6000',cartoon:'#006b3c',world:'#0a5a7a',wild:'#5a1890',bonus:'#8a3a00'};
+  const CAT_EMOJI2={music:'🎵',cinema:'🎬',cartoon:'📺',world:'🌍',wild:'⚡',bonus:'🌟'};
+
+  for(let i=0;i<NUM_CELLS;i++){
+    const angle=(2*Math.PI*i/NUM_CELLS)-Math.PI/2;
+    const mid=(R+r)/2;
+    const px=cx+mid*Math.cos(angle), py=cy+mid*Math.sin(angle);
+    const type=CELL_TYPES[i];
+    const col=CAT_COL[type]; const dark=CAT_DARK[type];
+
+    // Cell shadow
+    const cshadow=document.createElementNS(ns,'circle');
+    cshadow.setAttribute('cx',px+3); cshadow.setAttribute('cy',py+4);
+    cshadow.setAttribute('r',cellR+2); cshadow.setAttribute('fill','rgba(0,0,0,0.5)');
+    svg.appendChild(cshadow);
+
+    // Cell body
+    const c=document.createElementNS(ns,'circle');
+    c.setAttribute('cx',px); c.setAttribute('cy',py);
+    c.setAttribute('r',cellR); c.setAttribute('id','cell-'+i);
+    c.setAttribute('fill',col+'20');
+    c.setAttribute('stroke',col); c.setAttribute('stroke-width','3');
+    svg.appendChild(c);
+
+    // Cell inner ring (cartoon look)
+    const ci=document.createElementNS(ns,'circle');
+    ci.setAttribute('cx',px); ci.setAttribute('cy',py);
+    ci.setAttribute('r',cellR-4);
+    ci.setAttribute('fill','none');
+    ci.setAttribute('stroke','rgba(255,255,255,0.12)'); ci.setAttribute('stroke-width','1.5');
+    svg.appendChild(ci);
+
+    // Emoji
+    const et=document.createElementNS(ns,'text');
+    et.setAttribute('x',px); et.setAttribute('y',py+1);
+    et.setAttribute('text-anchor','middle'); et.setAttribute('dominant-baseline','middle');
+    et.setAttribute('font-size','13');
+    et.textContent=CAT_EMOJI2[type];
+    svg.appendChild(et);
+
+    // Number
+    const nt=document.createElementNS(ns,'text');
+    nt.setAttribute('x',px); nt.setAttribute('y',py+cellR-5);
+    nt.setAttribute('text-anchor','middle'); nt.setAttribute('dominant-baseline','middle');
+    nt.setAttribute('font-size','7.5'); nt.setAttribute('fill','rgba(255,255,255,0.35)');
+    nt.setAttribute('font-family','VT323,monospace');
+    nt.textContent=i+1;
+    svg.appendChild(nt);
+  }
+
+  // ---- CENTER HUB ----
+  // Hub shadow
+  const hs=document.createElementNS(ns,'circle');
+  hs.setAttribute('cx',cx+4); hs.setAttribute('cy',cy+5);
+  hs.setAttribute('r',70); hs.setAttribute('fill','rgba(0,0,0,0.5)');
+  svg.appendChild(hs);
+
+  const hub=document.createElementNS(ns,'circle');
+  hub.setAttribute('cx',cx); hub.setAttribute('cy',cy);
+  hub.setAttribute('r',68);
+  hub.setAttribute('fill','url(#centerGrad)');
+  hub.setAttribute('stroke','#4a2090'); hub.setAttribute('stroke-width','4');
+  svg.appendChild(hub);
+
+  // Inner hub decoration rings
+  const hr=document.createElementNS(ns,'circle');
+  hr.setAttribute('cx',cx); hr.setAttribute('cy',cy);
+  hr.setAttribute('r',60); hr.setAttribute('fill','none');
+  hr.setAttribute('stroke','rgba(255,255,255,0.08)'); hr.setAttribute('stroke-width','2');
+  svg.appendChild(hr);
+
+  // Center cartoon star
+  const star=document.createElementNS(ns,'text');
+  star.setAttribute('x',cx); star.setAttribute('y',cy-20);
+  star.setAttribute('text-anchor','middle'); star.setAttribute('font-size','24');
+  star.textContent='🎮';
+  svg.appendChild(star);
+
+  const ct=document.createElementNS(ns,'text');
+  ct.setAttribute('x',cx); ct.setAttribute('y',cy+8);
+  ct.setAttribute('text-anchor','middle'); ct.setAttribute('dominant-baseline','middle');
+  ct.setAttribute('font-size','18'); ct.setAttribute('fill','white');
+  ct.setAttribute('font-family','Boogaloo,cursive');
+  ct.setAttribute('stroke','rgba(0,0,0,0.5)'); ct.setAttribute('stroke-width','2');
+  ct.setAttribute('paint-order','stroke fill');
+  ct.textContent='90S';
+  svg.appendChild(ct);
+
+  const ct2=document.createElementNS(ns,'text');
+  ct2.setAttribute('x',cx); ct2.setAttribute('y',cy+26);
+  ct2.setAttribute('text-anchor','middle'); ct2.setAttribute('dominant-baseline','middle');
+  ct2.setAttribute('font-size','13'); ct2.setAttribute('fill','#F9C23C');
+  ct2.setAttribute('font-family','VT323,monospace');
+  ct2.setAttribute('letter-spacing','2');
+  ct2.textContent='REWIND';
+  svg.appendChild(ct2);
+
+  // ---- Cartoon decorative elements inside board ----
+  // Small floating stars between cells
+  const decorStars=[
+    {a:15,r:160,char:'✦',size:10,col:'rgba(255,230,60,0.3)'},
+    {a:87,r:165,char:'★',size:9,col:'rgba(255,60,172,0.3)'},
+    {a:195,r:158,char:'✦',size:10,col:'rgba(60,255,160,0.3)'},
+    {a:270,r:162,char:'★',size:9,col:'rgba(60,200,255,0.3)'},
+  ];
+  decorStars.forEach(d=>{
+    const rad=d.a*Math.PI/180;
+    const px2=cx+d.r*Math.cos(rad), py2=cy+d.r*Math.sin(rad);
+    const st=document.createElementNS(ns,'text');
+    st.setAttribute('x',px2); st.setAttribute('y',py2);
+    st.setAttribute('text-anchor','middle'); st.setAttribute('font-size',d.size);
+    st.setAttribute('fill',d.col);
+    st.textContent=d.char;
+    svg.appendChild(st);
+  });
+}
+
+function getCellPos(i){
+  const cx=250,cy=250,R=224,r=188;
+  const angle=(2*Math.PI*i/NUM_CELLS)-Math.PI/2;
+  const mid=(R+r)/2;
+  return {x:cx+mid*Math.cos(angle), y:cy+mid*Math.sin(angle)};
+}
+
+function placeToken(pos,animate=true){
+  const {x,y}=getCellPos(pos);
+  const token=document.getElementById('token');
+  if(!animate){ token.style.transition='none'; }
+  token.style.left=(x/500*100)+'%';
+  token.style.top =(y/500*100)+'%';
+  if(!animate){ setTimeout(()=>{token.style.transition='';},50); }
+
+  // Highlight active cell
+  for(let i=0;i<NUM_CELLS;i++){
+    const c=document.getElementById('cell-'+i);
+    if(!c) continue;
+    if(i===pos){
+      c.setAttribute('stroke-width','5');
+      c.setAttribute('filter','url(#cellGlow)');
+      // Animate pulse
+      c.style.animation='none';
+    } else {
+      c.setAttribute('stroke-width','3');
+      c.removeAttribute('filter');
+    }
+  }
+}
+
+// ═══════════════════════════════════
+//  DICE
+// ═══════════════════════════════════
+function rollDice(){
+  if(state.waiting) return;
+  document.getElementById('roll-btn').disabled=true;
+  const dEl=document.getElementById('dice-display');
+  dEl.classList.add('rolling');
+  const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+  let n=0;
+  const iv=setInterval(()=>{
+    dEl.textContent=faces[Math.floor(Math.random()*6)];
+    if(++n>9){
+      clearInterval(iv); dEl.classList.remove('rolling');
+      const roll=Math.floor(Math.random()*6)+1;
+      dEl.textContent=faces[roll-1];
+      document.getElementById('roll-result').textContent=`You rolled a ${roll}! Moving ${roll} spaces... 🎲`;
+      moveToken(roll);
+    }
+  },70);
+}
+
+async function moveToken(steps){
+  for(let s=0;s<steps;s++){
+    state.position=(state.position+1)%NUM_CELLS;
+    placeToken(state.position);
+    await sleep(240);
+  }
+  landOnCell(state.position);
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+function landOnCell(pos){
+  const type=CELL_TYPES[pos];
+  state.turn++;
+  if(type==='bonus'){
+    showSpecial('🌟','BONUS SQUARE!',
+      `Lucky you! Land on BONUS — next question scores <strong>DOUBLE POINTS!</strong><br><br>Current score: <strong>${state.score}</strong>`,
+      ()=>askQuestion('music',true));
+    return;
+  }
+  state.waiting=true;
+  askQuestion(type,false);
+}
+
+// ═══════════════════════════════════
+//  QUESTIONS
+// ═══════════════════════════════════
+function pickQuestion(cat){
+  const pool=QUESTIONS[cat]||QUESTIONS.music;
+  if(!state.questionsAsked[cat]) state.questionsAsked[cat]=0;
+  const q=pool[state.questionsAsked[cat]%pool.length];
+  state.questionsAsked[cat]++;
+  return q;
+}
+
+function askQuestion(cat,isBonus){
+  currentCategory=cat; currentQ=null;
+  const q=pickQuestion(cat); currentQ=q;
+  const totalSecs=DIFF_SECONDS[difficulty];
+  const pts=Math.round(q.pts*DIFF_MULT[difficulty]*state.combo*(isBonus?2:1));
+
+  // Set up modal
+  const tag=document.getElementById('q-cat-tag');
+  tag.textContent=`${CAT_EMOJI[cat]} ${cat.toUpperCase()}${isBonus?' ★ BONUS':''}`;
+  tag.className='q-cat-tag tag-'+(isBonus?'bonus':cat);
+  document.getElementById('q-pts-tag').textContent='+'+pts+' pts';
+
+  const diff=document.getElementById('q-diff');
+  diff.innerHTML='';
+  for(let i=0;i<3;i++){
+    const d=document.createElement('div');
+    d.className='dd'+(i<q.diff?' on':'');
+    diff.appendChild(d);
+  }
+
+  document.getElementById('q-text').textContent=q.q;
+  const hintEl=document.getElementById('q-hint');
+  if(q.hint&&difficulty!=='hard'){hintEl.textContent='💡 '+q.hint;hintEl.style.display='block';}
+  else hintEl.style.display='none';
+
+  const optsEl=document.getElementById('q-opts'); optsEl.innerHTML='';
+  ['A','B','C','D'].forEach((letter,i)=>{
+    const btn=document.createElement('button');
+    btn.className='q-opt';
+    btn.innerHTML=`<span class="opt-letter">${letter}</span>${q.opts[i]}`;
+    btn.onclick=()=>answerQ(i,q.ans,pts,btn);
+    optsEl.appendChild(btn);
+  });
+
+  document.getElementById('q-feedback').className='q-feedback';
+  document.getElementById('q-feedback').innerHTML='';
+  document.getElementById('q-next-btn').className='q-next-btn';
+
+  // Timer
+  let timeLeft=totalSecs;
+  const fill=document.getElementById('q-timer-fill');
+  const num=document.getElementById('q-timer-num');
+  fill.style.width='100%'; fill.style.background='var(--cartoon)';
+  num.textContent=timeLeft;
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    num.textContent=timeLeft;
+    const pct=(timeLeft/totalSecs)*100;
+    fill.style.width=pct+'%';
+    if(pct<40) fill.style.background='var(--cinema)';
+    if(pct<20) fill.style.background='var(--music)';
+    if(timeLeft<=0){clearInterval(timerInterval);timeExpired(q.ans,pts);}
+  },1000);
+
+  document.getElementById('q-modal').classList.add('open');
+}
+
+function answerQ(chosen,correct,pts,btn){
+  clearInterval(timerInterval);
+  const opts=document.querySelectorAll('.q-opt');
+  opts.forEach(o=>o.disabled=true);
+  opts[correct].classList.add('correct');
+  const fb=document.getElementById('q-feedback');
+  if(chosen===correct){
+    btn.classList.add('correct');
+    state.score+=pts; state.combo=Math.min(state.combo+1,4); state.correctTotal++;
+    spawnSparkles(btn, true);
+    if(!state.wedges[currentCategory]){
+      state.wedges[currentCategory]=true;
+      fb.innerHTML=`✅ <strong>CORRECT!</strong> +${pts} pts 🏆 <em>You earned the ${CAT_EMOJI[currentCategory]} wedge!</em><br><small style="opacity:.7">${currentQ.expl}</small>`;
+    } else {
+      fb.innerHTML=`✅ <strong>CORRECT!</strong> +${pts} pts${state.combo>1?` 🔥 ×${state.combo} COMBO!`:''}<br><small style="opacity:.7">${currentQ.expl}</small>`;
+    }
+    fb.className='q-feedback show ok';
+    if(state.combo>1) showCombo(state.combo);
+  } else {
+    opts[chosen].classList.add('wrong');
+    spawnSparkles(btn, false);
+    state.combo=1; state.lives--; state.wrongTotal++;
+    fb.innerHTML=`❌ <strong>WRONG!</strong> The answer was <strong>${currentQ.opts[correct]}</strong><br><small style="opacity:.7">${currentQ.expl}</small>`;
+    fb.className='q-feedback show ko';
+  }
+  document.getElementById('q-next-btn').className='q-next-btn show';
+  updateHUD(); updateWedgeTray();
+}
+
+function timeExpired(correct){
+  const opts=document.querySelectorAll('.q-opt');
+  opts.forEach(o=>o.disabled=true);
+  opts[correct].classList.add('correct');
+  state.combo=1; state.lives--; state.wrongTotal++;
+  document.getElementById('q-feedback').innerHTML=`⏰ <strong>TIME'S UP!</strong> The answer was <strong>${currentQ.opts[correct]}</strong><br><small style="opacity:.7">${currentQ.expl}</small>`;
+  document.getElementById('q-feedback').className='q-feedback show ko';
+  document.getElementById('q-next-btn').className='q-next-btn show';
+  updateHUD();
+}
+
+function closeQuestion(){
+  document.getElementById('q-modal').classList.remove('open');
+  clearInterval(timerInterval);
+  state.waiting=false;
+  if(state.lives<=0){endGame(false);return;}
+  if(Object.values(state.wedges).filter(Boolean).length>=5){endGame(true);return;}
+  document.getElementById('roll-btn').disabled=false;
+}
+
+function closeSpecial(){
+  document.getElementById('special-modal').classList.remove('open');
+  const cb=window._specialCb;
+  if(cb){window._specialCb=null;cb();}
+}
+function showSpecial(icon,title,desc,cb){
+  document.getElementById('sp-icon').textContent=icon;
+  document.getElementById('sp-title').textContent=title;
+  document.getElementById('sp-desc').innerHTML=desc;
+  window._specialCb=cb;
+  document.getElementById('special-modal').classList.add('open');
+}
+
+// ═══════════════════════════════════
+//  HUD
+// ═══════════════════════════════════
+function updateHUD(){
+  document.getElementById('s-score').textContent=state.score;
+  document.getElementById('s-lives').textContent=['❤️','❤️','❤️'].map((_,i)=>i<state.lives?'❤️':'🖤').join('');
+  document.getElementById('s-combo').textContent='×'+state.combo;
+}
+function updateWedgeTray(){
+  Object.keys(state.wedges).forEach(cat=>{
+    const el=document.getElementById('wt-'+cat);
+    if(el){ if(state.wedges[cat])el.classList.add('earned'); else el.classList.remove('earned'); }
+  });
+}
+function showCombo(n){
+  const t=document.getElementById('combo-toast');
+  t.textContent=`🔥 ×${n} COMBO!`;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1500);
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ═══════════════════════════════════
+//  SPARKLE FX
+// ═══════════════════════════════════
+function spawnSparkles(el, good){
+  const rect=el.getBoundingClientRect();
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+  const emojis=good?['⭐','✨','💫','🌟','⚡']:['💨','😵','❌','💥','😤'];
+  for(let i=0;i<6;i++){
+    const s=document.createElement('div');
+    s.className='sparkle';
+    s.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    const angle=Math.random()*Math.PI*2;
+    const dist=60+Math.random()*80;
+    s.style.left=cx+'px'; s.style.top=cy+'px';
+    s.style.setProperty('--dx',Math.cos(angle)*dist+'px');
+    s.style.setProperty('--dy',Math.sin(angle)*dist+'px');
+    s.style.animationDelay=(i*0.06)+'s';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),900);
+  }
+}
+
+// ═══════════════════════════════════
+//  END GAME
+// ═══════════════════════════════════
+function endGame(won){
+  const wedgeCount=Object.values(state.wedges).filter(Boolean).length;
+  const pct=state.correctTotal/(Math.max(1,state.correctTotal+state.wrongTotal));
+  let rating,color,trophy;
+  if(won){rating='90S LEGEND 🏆';color='var(--cinema)';trophy='🏆';}
+  else if(wedgeCount>=3){rating='TRUE 90S KID 🎉';color='var(--cartoon)';trophy='🎉';}
+  else if(wedgeCount>=1){rating='GETTING THERE 📼';color='var(--world)';trophy='📼';}
+  else{rating='NEEDS MORE MTV 📺';color='var(--music)';trophy='😅';}
+
+  document.getElementById('end-trophy').textContent=trophy;
+  document.getElementById('end-title').textContent=won?'YOU WIN!':'GAME OVER';
+  const rEl=document.getElementById('end-rating');
+  rEl.textContent=rating; rEl.style.background=color; rEl.style.color='black';
+  document.getElementById('end-score').textContent=state.score;
+
+  // Staggered wedge reveal
+  Object.keys(state.wedges).forEach((cat,i)=>{
+    setTimeout(()=>{
+      const el=document.getElementById('ew-'+cat);
+      if(el&&state.wedges[cat]) el.classList.add('got');
+    },i*200);
+  });
+
+  document.getElementById('end-breakdown').innerHTML=`
+    <div class="brow"><span>✅ Correct answers</span><span class="bval">${state.correctTotal}</span></div>
+    <div class="brow"><span>❌ Wrong / timed out</span><span class="bval">${state.wrongTotal}</span></div>
+    <div class="brow"><span>🏆 Wedges collected</span><span class="bval">${wedgeCount}/5</span></div>
+    <div class="brow"><span>🎲 Turns taken</span><span class="bval">${state.turn}</span></div>
+    <div class="brow"><span>🎯 Accuracy</span><span class="bval">${Math.round(pct*100)}%</span></div>
+    <div class="brow"><span><strong>💰 FINAL SCORE</strong></span><span class="bval">${state.score}</span></div>
+  `;
+  showScreen('end');
+}
+</script>
+</body>
+</html>
